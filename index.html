@@ -231,18 +231,29 @@
     }
 
     .back-to-categories-btn {
-      min-height: 40px;
-      background: var(--bg-subtle);
-      color: var(--accent);
-      border: 1px solid var(--border-color);
-      border-radius: 11px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
+      /* ثابت على الشاشة مهما سكرولت */
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: calc(12px + env(safe-area-inset-left));
+      z-index: 45;
+      min-height: 44px;
+      background: var(--accent-dark);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 22px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .back-to-categories-btn:active {
+      transform: scale(0.95);
     }
 
     /* شبكة تبويبات الأقسام في الشاشة الرئيسية */
