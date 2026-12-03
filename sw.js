@@ -1,4 +1,4 @@
-const CACHE = "mallawi-directory-v2";
+const CACHE = "mallawi-directory-v3";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -51,6 +51,45 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => cached);
       return cached || fresh;
+    })
+  );
+});
+
+/* ===== التنبيهات ===== */
+// لو وصل push من سيرفر (payload اختياري): { title, body, tag, open }
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
+  const title = data.title || "دليل خدمات ملوي";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      tag: data.tag || "mallawi",
+      icon: "icon-192.png",
+      badge: "favicon-32.png",
+      lang: "ar",
+      dir: "rtl",
+      vibrate: [250, 120, 250, 120, 500],
+      renotify: true,
+      silent: false,
+      data: { open: data.open || "" }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const open = (event.notification.data && event.notification.data.open) || "";
+  const target = new URL(open ? "./?open=" + open : "./", self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) {
+          if (open && "navigate" in c) return c.navigate(target).then((w) => w && w.focus());
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(target);
     })
   );
 });

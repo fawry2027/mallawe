@@ -1356,8 +1356,8 @@
 
     .cardinal-n { top: 18px; left: 50%; color: var(--accent); }
     .cardinal-s { bottom: 6px; left: 50%; }
-    .cardinal-e { top: 50%; left: 18px; }
-    .cardinal-w { top: 50%; right: 18px; }
+    .cardinal-e { top: 50%; right: 18px; }
+    .cardinal-w { top: 50%; left: 18px; }
 
     .qibla-pointer-rotator {
       position: absolute;
@@ -1893,6 +1893,105 @@
 
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
+
+    /* تنبيهات الأذان والأذكار */
+    .notif-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+    }
+    .notif-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .notif-note { margin: 0; font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+    .notif-main-btn {
+      min-height: 48px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold) 0%, #ffcf3a 100%);
+      color: #1a1300;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .notif-main-btn:active { transform: scale(0.97); }
+    .notif-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .notif-chip {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .notif-chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .notif-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .notif-small-btn {
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* تبويبات داخل القسم */
+    .subgroup-tabs {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+    }
+    .subgroup-tab {
+      min-height: 46px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .subgroup-tab[aria-selected="true"] {
+      background: linear-gradient(135deg, var(--accent-dark) 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+    .subgroup-count {
+      min-width: 24px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(127, 127, 127, 0.18);
+      font-size: 12px;
+    }
+    .subgroup-tab[aria-selected="true"] .subgroup-count { background: rgba(255, 255, 255, 0.25); }
+
     @media (prefers-reduced-motion: reduce) {
       .service-card { animation: none; }
       .cat-btn, .service-card { transition: none; }
@@ -1931,6 +2030,7 @@
     </section>
 
     <section id="prayerTimesBar" class="prayer-bar-card" aria-label="مواقيت الصلاة في ملوي"></section>
+    <section id="notifBox" class="notif-box" aria-label="تنبيهات الأذان والأذكار"></section>
 
     <nav id="categoriesNav" aria-label="أقسام الخدمات">
       <div id="categories" class="categories-grid"></div>
@@ -2258,6 +2358,69 @@
       ["المصرية للاتصالات – الإنترنت","الكهرباء والمياه والاتصالات","19777","مصر","إنترنت"],
       ["سنترال ملوي","الكهرباء والمياه والاتصالات","0862632727","مدينة ملوي","اتصالات"],
 
+      /* مدارس حكومية وخاصة وأزهر - مدينة ملوي */
+      ["مدرسة ملوي الثانوية بنين","مدارس حكومية وخاصة وأزهر","0862575061","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة ملوي الثانوية بنات","مدارس حكومية وخاصة وأزهر","0862632264","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة ملوي الإعدادية بنات","مدارس حكومية وخاصة وأزهر","0862632498","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة ملوي الإعدادية الحديثة بنين","مدارس حكومية وخاصة وأزهر","0862632071","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة أم المؤمنين الإعدادية بنات","مدارس حكومية وخاصة وأزهر","0862638578","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة أبو بكر الصديق الابتدائية","مدارس حكومية وخاصة وأزهر","0862643893","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة أبو حامد الغزالي","مدارس حكومية وخاصة وأزهر","0862644508","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة السادات الإعدادية بنين","مدارس حكومية وخاصة وأزهر","0862647951","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة السادات الإعدادية بنين","مدارس حكومية وخاصة وأزهر","0862663775","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة ملوي الثانوية الصناعية بنات","مدارس حكومية وخاصة وأزهر","01553729009","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة ملوي الرسمية للغات","مدارس حكومية وخاصة وأزهر","01063655128","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة التحرير بملوي","مدارس حكومية وخاصة وأزهر","0862647937","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["مدرسة سعد بن أبي وقاص","مدارس حكومية وخاصة وأزهر","0862583018","مدينة ملوي","مدرسة حكومية","مدينة ملوي"],
+      ["معهد ملوي الابتدائي الجديد","مدارس حكومية وخاصة وأزهر","01021377175","مدينة ملوي","معهد أزهري","مدينة ملوي"],
+      ["معهد ملوي الإعدادي الأزهري للبنين","مدارس حكومية وخاصة وأزهر","01029095141","مدينة ملوي","معهد أزهري","مدينة ملوي"],
+      ["منطقة المنيا الأزهرية (للاستعلام)","مدارس حكومية وخاصة وأزهر","0862337412","المنيا","أزهر - استعلام","مدينة ملوي"],
+      ["منطقة المنيا الأزهرية (للاستعلام)","مدارس حكومية وخاصة وأزهر","0862363168","المنيا","أزهر - استعلام","مدينة ملوي"],
+      ["منطقة المنيا الأزهرية (للاستعلام)","مدارس حكومية وخاصة وأزهر","0862342198","المنيا","أزهر - استعلام","مدينة ملوي"],
+      ["مدرسة ملوي البريطانية للغات","مدارس حكومية وخاصة وأزهر","01271917238","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة الأندلس الخاصة","مدارس حكومية وخاصة وأزهر","01027566658","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة سمارت الخاصة","مدارس حكومية وخاصة وأزهر","01096588277","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة سمارت الخاصة","مدارس حكومية وخاصة وأزهر","01277097123","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة الرحمة الخاصة","مدارس حكومية وخاصة وأزهر","01099920701","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة القادة البريطانية الحديثة للغات","مدارس حكومية وخاصة وأزهر","0862636242","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة العلم والإيمان الإسلامية الخاصة","مدارس حكومية وخاصة وأزهر","0862576981","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+      ["مدرسة التميز الخاصة","مدارس حكومية وخاصة وأزهر","01023451000","مدينة ملوي","مدرسة خاصة","مدينة ملوي"],
+
+      /* مدارس حكومية وخاصة وأزهر - قرى ملوي */
+      ["مدرسة نواي الثانوية","مدارس حكومية وخاصة وأزهر","0862690421","نواي","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة عمر بن الخطاب بحمدي","مدارس حكومية وخاصة وأزهر","01226718234","حمدي","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة البرشا الجديدة 1","مدارس حكومية وخاصة وأزهر","0862680903","البرشا","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة الريرمون 2","مدارس حكومية وخاصة وأزهر","0862627386","الريرمون","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة أم القرى للتعليم الأساسي بدروة","مدارس حكومية وخاصة وأزهر","0862710242","دروة","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة تادرس بعزبة تادرس","مدارس حكومية وخاصة وأزهر","0862664022","عزبة تادرس","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة يحيى العريني يونس للتعليم الأساسي","مدارس حكومية وخاصة وأزهر","0862482811","مركز ملوي","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة العبور بالملكية","مدارس حكومية وخاصة وأزهر","0862644481","الملكية","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة محمد زهري بنواي","مدارس حكومية وخاصة وأزهر","0862691060","نواي","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة المعصرة بنات","مدارس حكومية وخاصة وأزهر","0862658134","المعصرة","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة النهضة الجديدة بتونا الجبل","مدارس حكومية وخاصة وأزهر","0862482814","تونا الجبل","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة تندة بنات","مدارس حكومية وخاصة وأزهر","0862670434","تندة","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة نزلة البرشا المشتركة الثانوية","مدارس حكومية وخاصة وأزهر","0862680442","نزلة البرشا","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة محمود حسن الابتدائية بأم برق","مدارس حكومية وخاصة وأزهر","0862711328","أم برق","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة العرين البحري 1","مدارس حكومية وخاصة وأزهر","0862480923","العرين البحري","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة دير أبو حنس الابتدائية الجديدة","مدارس حكومية وخاصة وأزهر","0862645806","دير أبو حنس","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة فاطمة الزهراء بهور","مدارس حكومية وخاصة وأزهر","01274049034","هور","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة شرموخ","مدارس حكومية وخاصة وأزهر","0862666778","شرموخ","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة عزبة عبد الحكيم","مدارس حكومية وخاصة وأزهر","0862644569","عزبة عبد الحكيم","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة معصرة ملوي الثانوية المشتركة","مدارس حكومية وخاصة وأزهر","0862627387","معصرة ملوي","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة الإدارة الإعدادية المشتركة","مدارس حكومية وخاصة وأزهر","0867510360","الإدارة","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة الإدارة","مدارس حكومية وخاصة وأزهر","0867510969","الإدارة","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة المحرص","مدارس حكومية وخاصة وأزهر","0862666771","المحرص","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة رستم بعزبة رستم","مدارس حكومية وخاصة وأزهر","0862480753","عزبة رستم","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة هور الجديدة","مدارس حكومية وخاصة وأزهر","0862664592","هور","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة الشيخ حسين 1","مدارس حكومية وخاصة وأزهر","0862644229","الشيخ حسين","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة قلندول الإعدادية","مدارس حكومية وخاصة وأزهر","01096521116","قلندول","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة العروبة بأبشادات","مدارس حكومية وخاصة وأزهر","0862663719","أبشادات","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة المعصرة الجديدة","مدارس حكومية وخاصة وأزهر","0862658135","المعصرة","مدرسة حكومية","قرى ملوي"],
+      ["مدرسة وحدة المعصرة الابتدائية","مدارس حكومية وخاصة وأزهر","01273831973","المعصرة","مدرسة حكومية","قرى ملوي"],
+      ["معهد بني خالد الإعدادي الثانوي بنين","مدارس حكومية وخاصة وأزهر","01000887872","أبشادات","معهد أزهري","قرى ملوي"],
+      ["معهد فتيات بني خالد","مدارس حكومية وخاصة وأزهر","01285612104","أبشادات","معهد أزهري","قرى ملوي"],
+      ["مجمع معاهد الشهيد مهيد الهواري","مدارس حكومية وخاصة وأزهر","01003544062","أم قمص","معهد أزهري","قرى ملوي"],
+
       /* الطوارئ */
       ["الشرطة","الطوارئ","122","مصر","طوارئ"],
       ["الإسعاف","الطوارئ","123","مصر","طوارئ"],
@@ -2302,6 +2465,7 @@
       ["التموين وحماية المستهلك", "🛒"],
       ["مكاتب البريد", "📮"],
       ["الكهرباء والمياه والاتصالات", "💡"],
+      ["مدارس حكومية وخاصة وأزهر", "🏫"],
       ["الطوارئ", "🚨"]
     ];
 
@@ -2539,6 +2703,11 @@
     ];
 
     let activeCategory = null;
+    /* أقسام لها تبويبات داخلية: الاسم ← [[اسم التبويب، أيقونة]...] (الترتيب = ترتيب التبويبات) */
+    const SUBGROUPS = {
+      "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]]
+    };
+    let activeSubgroup = null;
     let activeSurahNumber = null;
     let activeAzkarGroup = "أذكار الصباح";
     const azkarProgress = {};
@@ -2671,6 +2840,7 @@
       document.querySelectorAll("[data-cat]").forEach((btn) => {
         btn.addEventListener("click", () => {
           activeCategory = btn.dataset.cat;
+          activeSubgroup = null;
           if (activeCategory !== "المصحف الشريف") {
             activeSurahNumber = null;
           }
@@ -2725,8 +2895,11 @@
         if (aligned) {
           hint.textContent = "أنت الآن متجه نحو القبلة ✓";
           hint.classList.add("aligned");
+        } else if (compassActive) {
+          hint.textContent = "البوصلة تعمل: دوّر الهاتف حتى يتغير السهم للأخضر";
+          hint.classList.remove("aligned");
         } else {
-          hint.textContent = "قم بتدوير الجهاز حتى يتغير السهم للأخضر";
+          hint.textContent = `القبلة نحو ${qiblaDirectionWord(qiblaBearing)} (${Math.round(qiblaBearing)}° من الشمال)`;
           hint.classList.remove("aligned");
         }
       }
@@ -2742,10 +2915,39 @@
       }
 
       if (heading !== null) {
-        currentHeading = ((heading % 360) + 360) % 360;
+        const target = ((heading % 360) + 360) % 360;
+        if (!compassActive) {
+          currentHeading = target;
+        } else {
+          // تنعيم بسيط عشان السهم ما يرتعشش
+          const delta = ((target - currentHeading + 540) % 360) - 180;
+          currentHeading = (currentHeading + delta * 0.35 + 360) % 360;
+        }
         compassActive = true;
         updateCompassVisuals();
       }
+    }
+
+    function qiblaDirectionWord(deg) {
+      const words = ["الشمال", "الشمال الشرقي", "الشرق", "الجنوب الشرقي", "الجنوب", "الجنوب الغربي", "الغرب", "الشمال الغربي"];
+      return words[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+    }
+
+    function needsSensorPermission() {
+      return isIOSDevice() &&
+        typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function";
+    }
+
+    /* تشغيل البوصلة تلقائياً (أندرويد بدون أي إذن). الآيفون بيطلب إذن بضغطة من آبل نفسها */
+    function attachOrientationListener() {
+      if (orientationListenerAttached) return;
+      if ("ondeviceorientationabsolute" in window) {
+        window.addEventListener("deviceorientationabsolute", handleDeviceOrientation, true);
+      } else {
+        window.addEventListener("deviceorientation", handleDeviceOrientation, true);
+      }
+      orientationListenerAttached = true;
     }
 
     async function enableCompassSensor() {
@@ -2761,15 +2963,7 @@
           }
         }
 
-        if (!orientationListenerAttached) {
-          const eventName = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
-          window.addEventListener(eventName, handleDeviceOrientation, true);
-          if (eventName !== "deviceorientation") {
-            window.addEventListener("deviceorientation", handleDeviceOrientation, true);
-          }
-          orientationListenerAttached = true;
-        }
-        compassActive = true;
+        attachOrientationListener();
         showToast("تم تفعيل البوصلة؛ حرّك الهاتف ببطء");
         updateCompassVisuals();
       } catch (err) {
@@ -2803,12 +2997,12 @@
       const container = $("qiblaSection");
       $("heading").textContent = "اتجاه القبلة";
       $("count").textContent = `${Math.round(qiblaBearing)}° من الشمال`;
-      $("search").placeholder = "اتجاه القبلة محسوب تلقائياً لمدينة ملوي (المنيا)...";
+      $("search").placeholder = "اتجاه القبلة محسوب تلقائياً لمدينة ملوي (المنيا)";
 
       container.innerHTML = `
         <div class="qibla-card">
           <div id="qiblaLocationLabel" class="qibla-location-label">${escapeHTML(qiblaLocationName)}</div>
-          <p id="qiblaHint" class="qibla-hint">قم بتدوير الجهاز حتى يتغير السهم للأخضر</p>
+          <p id="qiblaHint" class="qibla-hint"></p>
 
           <div class="compass-wrapper" aria-label="بوصلة اتجاه القبلة">
             <div id="compassDial" class="compass-dial">
@@ -2836,15 +3030,16 @@
             <div id="qiblaAngleValue" class="qibla-angle-value">${Math.round(qiblaBearing)}°</div>
           </div>
 
+          ${needsSensorPermission() ? `
           <div class="qibla-controls">
-            <button type="button" id="enableCompassBtn" class="qibla-btn">🧭 تفعيل البوصلة الحية</button>
-            <button type="button" id="gpsQiblaBtn" class="qibla-btn secondary">📍 تحديد موقعي الحالي</button>
-          </div>
+            <button type="button" id="enableCompassBtn" class="qibla-btn">🧭 تشغيل البوصلة الحية (الآيفون)</button>
+          </div>` : ""}
         </div>
       `;
 
-      $("enableCompassBtn").addEventListener("click", enableCompassSensor);
-      $("gpsQiblaBtn").addEventListener("click", useUserGPSForQibla);
+      const compassBtn = $("enableCompassBtn");
+      if (compassBtn) compassBtn.addEventListener("click", enableCompassSensor);
+      if (!needsSensorPermission()) attachOrientationListener();
       updateCompassVisuals();
     }
 
@@ -3615,19 +3810,48 @@
         ? `ابحث داخل ${activeCategory} بالاسم أو التخصص أو المنطقة أو الرقم...`
         : "ابحث في كل الخدمات بالاسم أو القسم أو المنطقة أو الرقم...";
 
-      const filtered = data.filter((item) => {
+      const matchesQuery = (item) => {
+        if (!normalizedQuery) return true;
         const [name, cat, phone, area, tag] = item;
+        return normalizeArabic(`${name} ${cat} ${phone} ${area} ${tag}`).includes(normalizedQuery);
+      };
+
+      const subgroups = !isAllMode ? SUBGROUPS[activeCategory] : null;
+      let tabsHTML = "";
+      let currentGroup = null;
+      if (subgroups) {
+        if (!subgroups.some((g) => g[0] === activeSubgroup)) activeSubgroup = subgroups[0][0];
+        currentGroup = activeSubgroup;
+        tabsHTML = `
+          <div class="subgroup-tabs" role="tablist">
+            ${subgroups.map(([gName, gIcon]) => {
+              const n = data.filter((it) => it[1] === activeCategory && it[5] === gName && matchesQuery(it)).length;
+              return `<button type="button" role="tab" class="subgroup-tab" data-subgroup="${escapeHTML(gName)}" aria-selected="${gName === currentGroup ? "true" : "false"}">${gIcon} ${escapeHTML(gName)} <span class="subgroup-count">${n}</span></button>`;
+            }).join("")}
+          </div>`;
+      }
+
+      const filtered = data.filter((item) => {
+        const cat = item[1];
         const matchesCat = isAllMode ? true : cat === activeCategory;
         if (!matchesCat) return false;
-        if (!normalizedQuery) return true;
-        const searchable = normalizeArabic(`${name} ${cat} ${phone} ${area} ${tag}`);
-        return searchable.includes(normalizedQuery);
+        if (currentGroup && item[5] !== currentGroup) return false;
+        return matchesQuery(item);
       });
 
       $("count").textContent = `${filtered.length} نتيجة`;
 
+      const bindTabs = () => {
+        listEl.querySelectorAll("[data-subgroup]").forEach((tabBtn) => {
+          tabBtn.addEventListener("click", () => {
+            activeSubgroup = tabBtn.dataset.subgroup;
+            renderDirectoryList();
+          });
+        });
+      };
+
       if (!filtered.length) {
-        listEl.innerHTML = `
+        listEl.innerHTML = tabsHTML + `
           <div class="empty-state">
             <div class="empty-icon">🔎</div>
             <h3 class="empty-title">لا توجد نتائج مطابقة</h3>
@@ -3642,10 +3866,11 @@
             render();
           });
         }
+        bindTabs();
         return;
       }
 
-      listEl.innerHTML = filtered.map((item) => {
+      listEl.innerHTML = tabsHTML + filtered.map((item) => {
         const [name, cat, phone, area, tag] = item;
         const cleanPhone = String(phone || "").trim();
         const waPhone = getEgyptianMobile(cleanPhone);
@@ -3682,6 +3907,7 @@
           copyPhoneNumber(btn.dataset.copyPhone, btn.dataset.copyName);
         });
       });
+      bindTabs();
     }
 
     function parseMinutesFromHHMM(timeStr) {
@@ -3859,6 +4085,7 @@
           if (parsed && parsed.Fajr && parsed.Asr) {
             mallawiPrayerTimes = parsed;
             renderMallawiPrayerBar();
+            scheduleNotifications();
           }
         }
       } catch (_) {}
@@ -3875,12 +4102,264 @@
             localStorage.setItem(cacheKey, JSON.stringify(timings));
           } catch (_) {}
           renderMallawiPrayerBar();
+          scheduleNotifications();
         }
       } catch (_) {
         if (!mallawiPrayerTimes) {
           renderMallawiPrayerBar();
         }
       }
+    }
+
+    /* ===== تنبيهات الأذان والأذكار ===== */
+    const NOTIF_KEY = "mallawi_notif_settings";
+    let notifSettings = { enabled: false, userDisabled: false, adhan: true, morning: true, evening: true };
+    let notifTimers = [];
+
+    function loadNotifSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(NOTIF_KEY) || "null");
+        if (saved && typeof saved === "object") notifSettings = { ...notifSettings, ...saved };
+      } catch (_) {}
+    }
+
+    function saveNotifSettings() {
+      try { localStorage.setItem(NOTIF_KEY, JSON.stringify(notifSettings)); } catch (_) {}
+    }
+
+    function notifSupported() {
+      return "Notification" in window && "serviceWorker" in navigator;
+    }
+
+    async function showAppNotification(title, body, tag, openTarget) {
+      const options = {
+        body,
+        tag,
+        icon: "icon-192.png",
+        badge: "favicon-32.png",
+        lang: "ar",
+        dir: "rtl",
+        vibrate: [250, 120, 250, 120, 500],
+        renotify: true,
+        silent: false,
+        data: { open: openTarget || "" }
+      };
+      try {
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((resolve) => setTimeout(() => resolve(null), 3000))
+        ]);
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, options);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        new Notification(title, options);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function clearNotifTimers() {
+      notifTimers.forEach((id) => clearTimeout(id));
+      notifTimers = [];
+    }
+
+    /* جدولة تنبيهات الـ 24 ساعة الجاية بتوقيت ملوي (القاهرة) */
+    function scheduleNotifications() {
+      clearNotifTimers();
+      if (!notifSupported() || Notification.permission !== "granted" || !notifSettings.enabled) return;
+      if (!mallawiPrayerTimes) return;
+
+      const prayers = [
+        { key: "Fajr", label: "الفجر" },
+        { key: "Dhuhr", label: "الظهر" },
+        { key: "Asr", label: "العصر" },
+        { key: "Maghrib", label: "المغرب" },
+        { key: "Isha", label: "العشاء" }
+      ];
+      const events = [];
+      prayers.forEach((p) => {
+        const mins = parseMinutesFromHHMM(mallawiPrayerTimes[p.key]);
+        if (mins === null) return;
+        const base = mins * 60;
+        if (notifSettings.adhan) {
+          events.push({
+            at: base,
+            title: `🕌 حان الآن موعد أذان ${p.label}`,
+            body: "حسب توقيت ملوي · المنيا — حيّ على الصلاة، حيّ على الفلاح",
+            tag: `adhan-${p.key}`,
+            open: ""
+          });
+        }
+        if (notifSettings.morning && p.key === "Fajr") {
+          events.push({
+            at: base + 20 * 60,
+            title: "☀️ أذكار الصباح",
+            body: "حان وقت أذكار الصباح، اضغط لفتحها.",
+            tag: "azkar-morning",
+            open: "azkar"
+          });
+        }
+        if (notifSettings.evening && p.key === "Asr") {
+          events.push({
+            at: base + 20 * 60,
+            title: "🌙 أذكار المساء",
+            body: "حان وقت أذكار المساء، اضغط لفتحها.",
+            tag: "azkar-evening",
+            open: "azkar"
+          });
+        }
+      });
+
+      const nowSec = getCairoNowSecondsOfDay();
+      events.forEach((ev) => {
+        [ev.at, ev.at + 86400].forEach((atSec) => {
+          const delaySec = atSec - nowSec;
+          if (delaySec <= 0 || delaySec > 86400) return;
+          notifTimers.push(setTimeout(() => {
+            showAppNotification(ev.title, ev.body, ev.tag, ev.open);
+          }, delaySec * 1000));
+        });
+      });
+    }
+
+    async function enableNotifications() {
+      if (!notifSupported()) {
+        showToast("المتصفح ده مابيدعمش التنبيهات");
+        return;
+      }
+      let perm = Notification.permission;
+      if (perm === "default") {
+        try { perm = await Notification.requestPermission(); } catch (_) {}
+      }
+      if (perm !== "granted") {
+        showToast("لازم تسمح بالتنبيهات من إعدادات الموقع");
+        renderNotifBox();
+        return;
+      }
+      notifSettings.enabled = true;
+      notifSettings.userDisabled = false;
+      saveNotifSettings();
+      scheduleNotifications();
+      renderNotifBox();
+      const ok = await showAppNotification("✅ تم تفعيل التنبيهات", "هتوصلك تنبيهات الأذان والأذكار على موبايلك.", "notif-enabled", "");
+      showToast(ok ? "تم تفعيل التنبيهات ✅" : "تم التفعيل، لكن تعذر عرض التنبيه التجريبي");
+    }
+
+    function disableNotifications() {
+      notifSettings.enabled = false;
+      notifSettings.userDisabled = true;
+      saveNotifSettings();
+      clearNotifTimers();
+      renderNotifBox();
+      showToast("تم إيقاف التنبيهات");
+    }
+
+    function renderNotifBox() {
+      const box = $("notifBox");
+      if (!box) return;
+
+      if (!notifSupported()) {
+        box.innerHTML = `
+          <h3 class="notif-title">🔔 تنبيهات الأذان والأذكار</h3>
+          <p class="notif-note">${isIOSDevice() ? "على الآيفون التنبيهات بتشتغل بعد ما تثبّت التطبيق على الشاشة الرئيسية (إضافة إلى الشاشة الرئيسية) وتفتحه من الأيقونة." : "المتصفح ده مابيدعمش التنبيهات، جرّب Chrome."}</p>
+        `;
+        return;
+      }
+
+      if (Notification.permission === "denied") {
+        box.innerHTML = `
+          <h3 class="notif-title">🔕 التنبيهات محظورة</h3>
+          <p class="notif-note">فعّلها من إعدادات المتصفح: إعدادات الموقع ← الإشعارات ← سماح، وبعدين افتح الصفحة تاني.</p>
+        `;
+        return;
+      }
+
+      if (!notifSettings.enabled || Notification.permission !== "granted") {
+        box.innerHTML = `
+          <h3 class="notif-title">🔔 تنبيهات الأذان والأذكار</h3>
+          <p class="notif-note">فعّل التنبيهات عشان توصلك رسالة وصوت التنبيه وقت كل أذان وأذكار الصباح والمساء.</p>
+          <button type="button" id="enableNotifBtn" class="notif-main-btn">🔔 تفعيل تنبيهات الأذان والأذكار</button>
+        `;
+        $("enableNotifBtn").addEventListener("click", enableNotifications);
+        return;
+      }
+
+      const chip = (key, label) =>
+        `<button type="button" class="notif-chip" data-notif-key="${key}" aria-pressed="${notifSettings[key] ? "true" : "false"}">${label}</button>`;
+      box.innerHTML = `
+        <h3 class="notif-title">🔔 التنبيهات مفعّلة</h3>
+        <div class="notif-chips">
+          ${chip("adhan", "🕌 الأذان")}
+          ${chip("morning", "☀️ أذكار الصباح")}
+          ${chip("evening", "🌙 أذكار المساء")}
+        </div>
+        <div class="notif-actions">
+          <button type="button" id="testNotifBtn" class="notif-small-btn">تجربة تنبيه</button>
+          <button type="button" id="disableNotifBtn" class="notif-small-btn">🔕 إيقاف التنبيهات</button>
+        </div>
+        <p class="notif-note">التنبيهات بتوصل والتطبيق مفتوح أو شغّال في الخلفية. صوت التنبيه هو صوت إشعارات موبايلك.</p>
+      `;
+      box.querySelectorAll("[data-notif-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.notifKey;
+          notifSettings[k] = !notifSettings[k];
+          saveNotifSettings();
+          scheduleNotifications();
+          renderNotifBox();
+        });
+      });
+      $("testNotifBtn").addEventListener("click", async () => {
+        const ok = await showAppNotification("🕌 تنبيه تجريبي", "كده هيوصلك تنبيه الأذان والأذكار.", "notif-test", "");
+        if (!ok) showToast("تعذر عرض التنبيه، اتأكد من إذن الإشعارات");
+      });
+      $("disableNotifBtn").addEventListener("click", disableNotifications);
+    }
+
+    /* تفعيل تلقائي بعد التثبيت:
+       - لو إذن الإشعارات موجود بالفعل: بنفعّل التنبيهات فوراً من غير أي ضغطة.
+       - لو لسه ماتطلبش: بنطلبه مع أول لمسة داخل التطبيق المثبّت (المتصفح بيمنع الطلب من غير لمسة).
+       المتصفح هو اللي بيعرض نافذة «سماح» ومفيش طريقة لتخطيها. */
+    function autoSetupNotifications() {
+      if (!notifSupported()) return;
+      if (notifSettings.userDisabled) return;
+
+      if (Notification.permission === "granted") {
+        if (!notifSettings.enabled) {
+          notifSettings.enabled = true;
+          saveNotifSettings();
+        }
+        scheduleNotifications();
+        renderNotifBox();
+        return;
+      }
+
+      if (Notification.permission !== "default" || !isStandaloneMode()) return;
+      let asked = false;
+      try { asked = localStorage.getItem("mallawi_notif_asked") === "1"; } catch (_) {}
+      if (asked) return;
+
+      const askOnFirstTouch = () => {
+        document.removeEventListener("pointerdown", askOnFirstTouch, true);
+        try { localStorage.setItem("mallawi_notif_asked", "1"); } catch (_) {}
+        enableNotifications();
+      };
+      document.addEventListener("pointerdown", askOnFirstTouch, true);
+    }
+
+    /* فتح قسم الأذكار لما المستخدم يضغط على التنبيه */
+    function openFromNotification() {
+      try {
+        const target = new URLSearchParams(location.search).get("open");
+        if (target === "azkar") {
+          const btn = document.querySelector('[data-cat="الأذكار"]');
+          if (btn) btn.click();
+          history.replaceState(null, "", location.pathname);
+        }
+      } catch (_) {}
     }
 
     function render() {
@@ -4153,7 +4632,14 @@
 
     initTheme();
     renderMallawiPrayerBar();
+    loadNotifSettings();
+    renderNotifBox();
+    autoSetupNotifications();
     loadMallawiPrayerTimes();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) scheduleNotifications();
+    });
+    setTimeout(openFromNotification, 300);
     clearInterval(prayerTickerTimer);
     prayerTickerTimer = setInterval(updatePrayerCountdownTick, 1000);
     render();
