@@ -1952,6 +1952,17 @@
       cursor: pointer;
     }
 
+    .service-email { font-size: 15px; direction: ltr; }
+    .service-note {
+      white-space: pre-line;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
     /* تبويبات داخل القسم */
     .subgroup-tabs {
       grid-column: 1 / -1;
@@ -2045,6 +2056,8 @@
         <button type="button" id="backToCategoriesBtn" class="back-to-categories-btn">رجوع ←</button>
       </div>
 
+      <div id="superTabs" class="subgroup-tabs super-tabs" role="tablist" style="display:none"></div>
+
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">🔍</span>
         <input
@@ -2069,6 +2082,8 @@
     <section id="quranSection" class="quran-section" aria-label="المصحف الشريف"></section>
     <section id="azkarSection" class="azkar-section" aria-label="الأذكار"></section>
     <section id="qiblaSection" class="qibla-section" aria-label="اتجاه القبلة"></section>
+    <section id="radioSection" class="azkar-section" aria-label="إذاعة القرآن الكريم"></section>
+    <section id="remindSection" class="azkar-section" aria-label="التذكير والأوفلاين"></section>
   </main>
 
   <!-- الفوتر -->
@@ -2421,6 +2436,49 @@
       ["معهد فتيات بني خالد","مدارس حكومية وخاصة وأزهر","01285612104","أبشادات","معهد أزهري","قرى ملوي"],
       ["مجمع معاهد الشهيد مهيد الهواري","مدارس حكومية وخاصة وأزهر","01003544062","أم قمص","معهد أزهري","قرى ملوي"],
 
+      /* جامعات ومعاهد المنيا */
+      ["جامعة المنيا الحكومية – أرقام التواصل العامة","جامعات ومعاهد المنيا","0862342601","المنيا – طريق القاهرة أسوان الزراعي – منطقة داماريس","أرقام عامة","جامعة المنيا"],
+      ["جامعة المنيا الحكومية – أرقام التواصل العامة","جامعات ومعاهد المنيا","0862342609","المنيا – طريق القاهرة أسوان الزراعي – منطقة داماريس","أرقام عامة","جامعة المنيا"],
+      ["جامعة المنيا الحكومية – أرقام التواصل العامة","جامعات ومعاهد المنيا","0862348003","المنيا – طريق القاهرة أسوان الزراعي – منطقة داماريس","أرقام عامة","جامعة المنيا"],
+      ["كلية التربية – جامعة المنيا","جامعات ومعاهد المنيا","0862346524","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الزراعة – جامعة المنيا","جامعات ومعاهد المنيا","0862362333","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية العلوم – جامعة المنيا","جامعات ومعاهد المنيا","0862369149","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية دار العلوم – جامعة المنيا","جامعات ومعاهد المنيا","0862364524","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الطب البشري – جامعة المنيا","جامعات ومعاهد المنيا","0862342584","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الفنون الجميلة – جامعة المنيا","جامعات ومعاهد المنيا","0862342561","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية السياحة والفنادق – جامعة المنيا","جامعات ومعاهد المنيا","0862347762","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية علوم الرياضة – جامعة المنيا","جامعات ومعاهد المنيا","0862348002","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الألسن – جامعة المنيا","جامعات ومعاهد المنيا","0862347758","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية التمريض – جامعة المنيا","جامعات ومعاهد المنيا","0862347765","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الصيدلة – جامعة المنيا","جامعات ومعاهد المنيا","0862347759","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية التربية النوعية – جامعة المنيا","جامعات ومعاهد المنيا","0862369627","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الحاسبات والمعلومات – جامعة المنيا","جامعات ومعاهد المنيا","0862362858","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية التربية للطفولة المبكرة – جامعة المنيا","جامعات ومعاهد المنيا","0862342544","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية التربية الفنية – جامعة المنيا","جامعات ومعاهد المنيا","0862317087","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الحقوق – جامعة المنيا","جامعات ومعاهد المنيا","0862325781","داخل الحرم الجامعي – المنيا","كلية داخل الحرم","جامعة المنيا"],
+      ["كلية الآداب – جامعة المنيا","جامعات ومعاهد المنيا","0862093122","المنيا – خارج الحرم الجامعي","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية الآداب – جامعة المنيا","جامعات ومعاهد المنيا","0862347373","المنيا – خارج الحرم الجامعي","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية طب الأسنان – جامعة المنيا","جامعات ومعاهد المنيا","0862347767","المنيا – خارج الحرم الجامعي","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية طب الأسنان – جامعة المنيا","جامعات ومعاهد المنيا","0862347768","المنيا – خارج الحرم الجامعي","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية الهندسة – جامعة المنيا","جامعات ومعاهد المنيا","0862364420","طريق مصر أسوان الزراعي – منطقة المحطة","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية الهندسة – جامعة المنيا","جامعات ومعاهد المنيا","0862348005","طريق مصر أسوان الزراعي – منطقة المحطة","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية الهندسة – جامعة المنيا","جامعات ومعاهد المنيا","0862362083","طريق مصر أسوان الزراعي – منطقة المحطة","كلية خارج الحرم","جامعة المنيا"],
+      ["كلية الطب البيطري – جامعة المنيا","جامعات ومعاهد المنيا","0862110010","المنيا الجديدة – حي الجامعات","كلية خارج الحرم","جامعة المنيا"],
+      ["جامعة المنيا الأهلية – واتساب الاستفسارات","جامعات ومعاهد المنيا","01205705353","المنيا الجديدة – الحي السابع","رقم قديم · غير مؤكد","جامعة المنيا الأهلية"],
+      ["جامعة المنيا الأهلية – رقم القاهرة (غير رسمي)","جامعات ومعاهد المنيا","0227950682","المنيا الجديدة – الحي السابع","رقم غير رسمي · يحتاج تأكيد","جامعة المنيا الأهلية"],
+      ["جامعة المنيا الأهلية – البريد الإلكتروني","جامعات ومعاهد المنيا","","المنيا الجديدة – الحي السابع","بريد إلكتروني","جامعة المنيا الأهلية",{"email": "info@minianu.edu.eg"}],
+      ["الكليات والبرامج المعلنة للعام الدراسي 2026/2027","جامعات ومعاهد المنيا","","المنيا الجديدة – الحي السابع","7 كليات وبرامج","جامعة المنيا الأهلية",{"note": "• كلية الطب البشري\n• كلية طب الفم والأسنان\n• كلية الصيدلة الإكلينيكية\n• كلية العلاج الطبيعي\n• كلية الهندسة – برنامج هندسة الميكاترونيات والروبوتات الصناعية\n• كلية الحاسبات والذكاء الاصطناعي\n• كلية العلاقات العامة – برنامج العلاقات العامة والإعلان"}],
+      ["جامعة دراية – الخط الساخن","جامعات ومعاهد المنيا","16283","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","خط ساخن","جامعة دراية"],
+      ["جامعة دراية – هاتف","جامعات ومعاهد المنيا","0862110026","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","هاتف","جامعة دراية"],
+      ["جامعة دراية – موبايل","جامعات ومعاهد المنيا","01090549902","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","موبايل","جامعة دراية"],
+      ["جامعة دراية – موبايل","جامعات ومعاهد المنيا","01210968993","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","موبايل","جامعة دراية"],
+      ["جامعة دراية – موبايل","جامعات ومعاهد المنيا","01271878682","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","موبايل","جامعة دراية"],
+      ["جامعة دراية – فاكس","جامعات ومعاهد المنيا","0862110032","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","فاكس (للإرسال فقط)","جامعة دراية"],
+      ["الكليات التابعة لجامعة دراية","جامعات ومعاهد المنيا","","ميدان دراية – الحي السادس – مدينة المنيا الجديدة","4 كليات","جامعة دراية",{"note": "• كلية طب الأسنان\n• كلية الصيدلة والتصنيع الدوائي\n• كلية العلاج الطبيعي\n• كلية إدارة الأعمال"}],
+      ["جامعة اللوتس – الخط الساخن","جامعات ومعاهد المنيا","19684","منطقة الامتداد – المنيا الجديدة – بجوار كمين الصفا","خط ساخن","جامعة اللوتس"],
+      ["جامعة اللوتس – البريد الإلكتروني","جامعات ومعاهد المنيا","","منطقة الامتداد – المنيا الجديدة – بجوار كمين الصفا","بريد إلكتروني","جامعة اللوتس",{"email": "info@lum.edu.eg"}],
+      ["الكليات التابعة لجامعة اللوتس","جامعات ومعاهد المنيا","","منطقة الامتداد – المنيا الجديدة – بجوار كمين الصفا","8 كليات","جامعة اللوتس",{"note": "• كلية الهندسة\n• كلية طب الفم والأسنان\n• كلية العلاج الطبيعي\n• كلية الصيدلة\n• كلية التمريض\n• كلية الحاسبات والمعلومات والذكاء الاصطناعي\n• كلية الإدارة والاقتصاد والعلوم السياسية\n• كلية تكنولوجيا العلوم الصحية التطبيقية"}],
+
       /* الطوارئ */
       ["الشرطة","الطوارئ","122","مصر","طوارئ"],
       ["الإسعاف","الطوارئ","123","مصر","طوارئ"],
@@ -2449,16 +2507,10 @@
     ];
 
     const categories = [
-      ["المصحف الشريف", "📖"],
-      ["الأذكار", "📿"],
-      ["اتجاه القبلة", "🧭"],
+      ["القسم الإسلامي", "🕌"],
       ["مواعيد القطارات", "🚆"],
-      ["أسعار الذهب", "🪙"],
-      ["أسعار العملات", "💱"],
-      ["صيدليات", "💊"],
-      ["الأطباء والعيادات", "🩺"],
-      ["المستشفيات", "🏥"],
-      ["معامل التحاليل", "🧪"],
+      ["أسعار الذهب والعملات", "💰"],
+      ["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة", "🏥"],
       ["البنوك", "🏦"],
       ["شركات سفر (أتوبيسات وطيران)", "✈️"],
       ["المصالح الحكومية والإدارية", "🏛️"],
@@ -2466,8 +2518,24 @@
       ["مكاتب البريد", "📮"],
       ["الكهرباء والمياه والاتصالات", "💡"],
       ["مدارس حكومية وخاصة وأزهر", "🏫"],
+      ["جامعات ومعاهد المنيا", "🎓"],
       ["الطوارئ", "🚨"]
     ];
+
+    /* دمج الأقسام الطبية في قسم واحد بتبويبات + مراكز الأشعة */
+    const MED_CAT = "أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة";
+    const MED_MAP = { "صيدليات": "صيدليات", "الأطباء والعيادات": "أطباء وعيادات", "المستشفيات": "مستشفيات", "معامل التحاليل": "معامل تحاليل" };
+    data.forEach((it) => { if (MED_MAP[it[1]]) { it[5] = MED_MAP[it[1]]; it[1] = MED_CAT; } });
+    [
+      ["مركز طيبة للأشعة - المجيدي","01025322248","شارع المجيدي – بجوار مسجد الست – ملوي"],
+      ["مركز طيبة للأشعة - المجيدي (أرضي)","0862629372","شارع المجيدي – بجوار مسجد الست – ملوي"],
+      ["مركز طيبة النيل للأشعة","01288883275","شارع بنك مصر – طريق أسوان القاهرة الزراعي – ملوي"],
+      ["مركز طيبة سكان للأشعة","01025940666","داخل مستشفى النيل – شارع بنك مصر – ملوي"],
+      ["مركز طيبة سكان للأشعة - رقم إضافي","01211600353","داخل مستشفى النيل – شارع بنك مصر – ملوي"],
+      ["مركز طيبة سكان للأشعة - رقم إضافي 2","01129640636","داخل مستشفى النيل – شارع بنك مصر – ملوي"],
+      ["مركز القلب للأشعة التلفزيونية","01020350635","أمام المسجد العرفاني (الباب القبلي) – أعلى صيدلية الشفاء – الدور الثالث – ملوي"]
+    ].forEach(([n,ph,addr]) => data.push([n, MED_CAT, ph, "مدينة ملوي", "أشعة", "أشعة", { note: "📍 " + addr }]));
+
 
     const azkarData = {
       "أذكار الصباح": [
@@ -2705,8 +2773,16 @@
     let activeCategory = null;
     /* أقسام لها تبويبات داخلية: الاسم ← [[اسم التبويب، أيقونة]...] (الترتيب = ترتيب التبويبات) */
     const SUBGROUPS = {
-      "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]]
+      "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]],
+      "جامعات ومعاهد المنيا": [["جامعة المنيا", "🏛️"], ["جامعة المنيا الأهلية", "🎓"], ["جامعة دراية", "📘"], ["جامعة اللوتس", "🪷"]]
     };
+    SUBGROUPS["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة"] = [["صيدليات", "💊"], ["أطباء وعيادات", "🩺"], ["مستشفيات", "🏥"], ["معامل تحاليل", "🧪"], ["أشعة", "🩻"]];
+    /* أقسام مدمجة: كل تبويب يفتح عرضاً مستقلاً */
+    const SUPER = {
+      "القسم الإسلامي": [["المصحف الشريف", "📖"], ["الأذكار", "📿"], ["اتجاه القبلة", "🧭"], ["إذاعة القرآن", "📻"], ["تذكير وأوفلاين", "🔔"]],
+      "أسعار الذهب والعملات": [["أسعار الذهب", "🪙"], ["أسعار العملات", "💱"]]
+    };
+    let activeView = null;
     let activeSubgroup = null;
     let activeSurahNumber = null;
     let activeAzkarGroup = "أذكار الصباح";
@@ -2841,9 +2917,8 @@
         btn.addEventListener("click", () => {
           activeCategory = btn.dataset.cat;
           activeSubgroup = null;
-          if (activeCategory !== "المصحف الشريف") {
-            activeSurahNumber = null;
-          }
+          activeView = SUPER[activeCategory] ? SUPER[activeCategory][0][0] : null;
+          activeSurahNumber = null;
           $("search").value = "";
           render();
         });
@@ -3199,11 +3274,16 @@
       if (surahCache[surahNum]) {
         return surahCache[surahNum];
       }
+      try {
+        const saved = localStorage.getItem("mallawi_surah_" + surahNum);
+        if (saved) { surahCache[surahNum] = JSON.parse(saved); return surahCache[surahNum]; }
+      } catch (_) {}
       const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/quran-uthmani`);
       if (!res.ok) throw new Error("Network error");
       const json = await res.json();
       if (json && json.data && Array.isArray(json.data.ayahs)) {
         surahCache[surahNum] = json.data.ayahs;
+        try { localStorage.setItem("mallawi_surah_" + surahNum, JSON.stringify(json.data.ayahs.map((a) => ({ numberInSurah: a.numberInSurah, text: a.text })))); } catch (_) {}
         return json.data.ayahs;
       }
       throw new Error("Invalid response");
@@ -3247,6 +3327,7 @@
                 ${reciters.map((r, idx) => `<option value="${idx}" ${idx === selectedReciterIdx ? "selected" : ""}>🎙️ ${r.name}</option>`).join("")}
               </select>
               <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn" aria-label="تحميل السورة بصيغة mp3">⬇️ تحميل MP3</button>
+              <button type="button" id="offlineSurahBtn" class="reader-btn download-mp3-btn" aria-label="حفظ للاستماع بدون إنترنت">💾 حفظ بدون إنترنت</button>
               <audio class="audio-player" controls preload="none" src="${audioUrl}"></audio>
             </div>
 
@@ -3295,6 +3376,7 @@
           downloadSurahMp3(audioUrl, `سورة ${name} - ${reciters[selectedReciterIdx].name}.mp3`);
         });
 
+        setupOfflineSurah(audioUrl, num);
         $("reciterSelect").addEventListener("change", (e) => {
           selectedReciterIdx = parseInt(e.target.value, 10) || 0;
           renderQuran();
@@ -3812,8 +3894,9 @@
 
       const matchesQuery = (item) => {
         if (!normalizedQuery) return true;
-        const [name, cat, phone, area, tag] = item;
-        return normalizeArabic(`${name} ${cat} ${phone} ${area} ${tag}`).includes(normalizedQuery);
+        const [name, cat, phone, area, tag, , extra] = item;
+        const more = extra ? `${extra.note || ""} ${extra.email || ""}` : "";
+        return normalizeArabic(`${name} ${cat} ${phone} ${area} ${tag} ${more}`).includes(normalizedQuery);
       };
 
       const subgroups = !isAllMode ? SUBGROUPS[activeCategory] : null;
@@ -3871,9 +3954,11 @@
       }
 
       listEl.innerHTML = tabsHTML + filtered.map((item) => {
-        const [name, cat, phone, area, tag] = item;
+        const [name, cat, phone, area, tag, , extra] = item;
         const cleanPhone = String(phone || "").trim();
         const waPhone = getEgyptianMobile(cleanPhone);
+        const email = extra && extra.email ? String(extra.email) : "";
+        const note = extra && extra.note ? String(extra.note) : "";
 
         return `
           <article class="service-card">
@@ -3882,21 +3967,24 @@
               <span class="category-chip">${escapeHTML(cat)}</span>
             </div>
             <div class="service-meta">📍 ${escapeHTML(area)}</div>
-            <div class="service-phone">${escapeHTML(cleanPhone)}</div>
+            ${cleanPhone ? `<div class="service-phone">${escapeHTML(cleanPhone)}</div>` : ""}
+            ${email ? `<div class="service-phone service-email">${escapeHTML(email)}</div>` : ""}
+            ${note ? `<div class="service-note">${escapeHTML(note)}</div>` : ""}
             ${tag ? `<span class="status-badge">${escapeHTML(tag)}</span>` : ""}
             <div class="card-actions">
-              <a href="tel:${escapeHTML(cleanPhone)}" class="action-btn btn-call">📞 اتصال</a>
+              ${cleanPhone ? `<a href="tel:${escapeHTML(cleanPhone)}" class="action-btn btn-call">📞 اتصال</a>` : ""}
               ${
                 waPhone
                   ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener noreferrer" class="action-btn btn-whatsapp">💬 واتساب</a>`
                   : ""
               }
-              <button
+              ${email ? `<a href="mailto:${escapeHTML(email)}" class="action-btn btn-call">✉️ مراسلة</a>` : ""}
+              ${cleanPhone || email ? `<button
                 type="button"
                 class="action-btn btn-copy"
-                data-copy-phone="${escapeHTML(cleanPhone)}"
+                data-copy-phone="${escapeHTML(cleanPhone || email)}"
                 data-copy-name="${escapeHTML(name)}"
-              >📋 نسخ</button>
+              >📋 نسخ</button>` : ""}
             </div>
           </article>
         `;
@@ -4355,12 +4443,187 @@
       try {
         const target = new URLSearchParams(location.search).get("open");
         if (target === "azkar") {
-          const btn = document.querySelector('[data-cat="الأذكار"]');
-          if (btn) btn.click();
+          const btn = document.querySelector('[data-cat="القسم الإسلامي"]');
+          if (btn) { btn.click(); activeView = "الأذكار"; render(); }
           history.replaceState(null, "", location.pathname);
         }
       } catch (_) {}
     }
+
+
+    /* ===== الاستماع بدون إنترنت (حفظ السور في ذاكرة الجهاز) ===== */
+    const QURAN_CACHE = "mallawi-quran-audio-v1";
+    async function getCachedSurahBlob(url) {
+      try {
+        if (!("caches" in window)) return null;
+        const c = await caches.open(QURAN_CACHE);
+        const r = await c.match(url);
+        return r ? await r.blob() : null;
+      } catch (_) { return null; }
+    }
+    async function setupOfflineSurah(url, num) {
+      const btn = $("offlineSurahBtn");
+      const player = document.querySelector(".audio-player");
+      if (!btn || !player) return;
+      const useBlob = (blob) => {
+        const objUrl = URL.createObjectURL(blob);
+        player.src = objUrl;
+        btn.textContent = "✅ محفوظة (تعمل بدون إنترنت)";
+      };
+      btn.addEventListener("click", async () => {
+        if (btn.dataset.saved === "1") {
+          try { const c = await caches.open(QURAN_CACHE); await c.delete(url); } catch (_) {}
+          btn.dataset.saved = ""; btn.textContent = "💾 حفظ بدون إنترنت";
+          player.src = url; showToast("تم حذف السورة من الذاكرة");
+          return;
+        }
+        if (!("caches" in window)) { showToast("المتصفح لا يدعم الحفظ بدون إنترنت"); return; }
+        btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+        try {
+          const res = await fetch(url, { mode: "cors" });
+          if (!res.ok) throw new Error("bad");
+          const blob = await res.blob();
+          const c = await caches.open(QURAN_CACHE);
+          await c.put(url, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
+          const t = player.currentTime;
+          useBlob(blob); try { player.currentTime = t; } catch (_) {}
+          btn.dataset.saved = "1";
+          showToast("تم الحفظ ✅ السورة هتشتغل بدون إنترنت");
+        } catch (_) {
+          btn.textContent = "💾 حفظ بدون إنترنت";
+          showToast("تعذر الحفظ الآن، تأكد من الإنترنت وحاول تاني");
+        } finally { btn.disabled = false; }
+      });
+      const cached = await getCachedSurahBlob(url);
+      if (cached && btn.dataset.saved !== "1") { useBlob(cached); btn.dataset.saved = "1"; }
+    }
+
+    /* ===== تبويبات الأقسام المدمجة ===== */
+    function renderSuperTabs() {
+      const el = $("superTabs");
+      if (!el) return;
+      const tabs = SUPER[activeCategory];
+      if (!tabs) { el.style.display = "none"; el.innerHTML = ""; return; }
+      el.style.display = "";
+      el.innerHTML = tabs.map(([n, ic]) => `<button type="button" role="tab" class="subgroup-tab" data-view="${n}" aria-selected="${n === activeView}">${ic} ${n}</button>`).join("");
+      el.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+        activeView = b.dataset.view; activeSurahNumber = null; $("search").value = ""; render();
+      }));
+    }
+
+    /* ===== إذاعة القرآن الكريم ===== */
+    const RADIO_STATIONS = [
+      { name: "إذاعة القرآن الكريم من القاهرة", urls: ["https://stream.radiojar.com/8s5u5tpdtwzuv"] },
+      { name: "إذاعة القرآن الكريم (منوعة)", urls: ["https://backup.qurango.net/radio/mix", "https://qurango.net/radio/mix"] },
+      { name: "تلاوات خاشعة", urls: ["https://backup.qurango.net/radio/tarateel"] },
+      { name: "الشيخ مشاري العفاسي", urls: ["https://backup.qurango.net/radio/mishary_alafasi"] }
+    ];
+    let radioAudio = null, radioIdx = -1;
+    function renderRadio() {
+      $("count").textContent = `${RADIO_STATIONS.length} إذاعات`;
+      $("search").placeholder = "";
+      $("radioSection").innerHTML = `
+        <div class="quran-banner"><div class="quran-banner-info"><h3>📻 إذاعة القرآن الكريم</h3><p>بث مباشر — يحتاج اتصال بالإنترنت</p></div></div>
+        <div class="radio-list">
+          ${RADIO_STATIONS.map((r, i) => `<button type="button" class="reader-btn radio-item" data-radio="${i}" style="display:block;width:100%;margin:8px 0;text-align:right">${radioIdx === i && radioAudio && !radioAudio.paused ? "⏸️" : "▶️"} ${r.name}</button>`).join("")}
+        </div>
+        <p class="radio-status" id="radioStatus" style="text-align:center;opacity:.8"></p>`;
+      document.querySelectorAll("[data-radio]").forEach((b) => b.addEventListener("click", () => toggleRadio(parseInt(b.dataset.radio, 10))));
+    }
+    async function toggleRadio(i) {
+      const st = () => $("radioStatus");
+      if (radioAudio && radioIdx === i && !radioAudio.paused) { radioAudio.pause(); radioAudio.src = ""; radioIdx = -1; renderRadio(); return; }
+      if (radioAudio) { radioAudio.pause(); radioAudio.src = ""; }
+      radioAudio = new Audio(); radioIdx = i;
+      if (st()) st().textContent = "⏳ جاري الاتصال بالبث...";
+      for (const u of RADIO_STATIONS[i].urls) {
+        try {
+          radioAudio.src = u;
+          await radioAudio.play();
+          renderRadio();
+          if (st()) st().textContent = "🔊 البث شغال";
+          return;
+        } catch (_) {}
+      }
+      radioIdx = -1; renderRadio();
+      if (st()) st().textContent = "تعذر تشغيل البث الآن، تأكد من الإنترنت أو جرّب إذاعة أخرى.";
+    }
+
+    /* ===== تذكير (صلِّ على محمد / استغفر الله) + السور المحفوظة ===== */
+    let remind = { salawat: false, istighfar: false, voice: true };
+    let remindTimers = {};
+    try { Object.assign(remind, JSON.parse(localStorage.getItem("mallawi_remind") || "{}")); } catch (_) {}
+    const REMIND_DEF = {
+      salawat: { every: 15, title: "ﷺ صلِّ على محمد", body: "اللهم صلِّ وسلم على نبينا محمد", say: "اللهم صلِّ وسلم على نبينا محمد" },
+      istighfar: { every: 30, title: "استغفر الله العظيم", body: "أستغفر الله العظيم وأتوب إليه", say: "أستغفر الله العظيم وأتوب إليه" }
+    };
+    function speakArabic(text) {
+      try {
+        if (!remind.voice || !window.speechSynthesis) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ar-SA"; u.rate = 0.9;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    function fireRemind(key) {
+      const d = REMIND_DEF[key];
+      showToast(d.title);
+      speakArabic(d.say);
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        showAppNotification(d.title, d.body, "remind-" + key, "");
+      }
+    }
+    function startReminders() {
+      Object.keys(REMIND_DEF).forEach((k) => {
+        clearInterval(remindTimers[k]);
+        if (remind[k]) remindTimers[k] = setInterval(() => fireRemind(k), REMIND_DEF[k].every * 60000);
+      });
+    }
+    function saveRemind() { try { localStorage.setItem("mallawi_remind", JSON.stringify(remind)); } catch (_) {} startReminders(); }
+    async function renderReminders() {
+      $("count").textContent = "تذكير وأوفلاين";
+      $("search").placeholder = "";
+      let saved = [];
+      try {
+        if ("caches" in window) {
+          const c = await caches.open(QURAN_CACHE);
+          const keys = await c.keys();
+          saved = keys.map((r) => r.url).map((u) => {
+            const m = u.match(/(\d{3})\.mp3$/); const rc = reciters.findIndex((x) => u.startsWith(x.base));
+            return m ? { url: u, num: parseInt(m[1], 10), rc } : null;
+          }).filter(Boolean);
+        }
+      } catch (_) {}
+      if (activeView !== "تذكير وأوفلاين") return;
+      const row = (k, label) => `<label style="display:flex;align-items:center;gap:10px;padding:12px 0"><input type="checkbox" data-rem="${k}" ${remind[k] ? "checked" : ""} style="width:22px;height:22px"> <span>${label}</span></label>`;
+      $("remindSection").innerHTML = `
+        <div class="quran-banner"><div class="quran-banner-info"><h3>🔔 تذكير بالذكر</h3><p>التذكير بيشتغل طول ما التطبيق مفتوح أو شغال في الخلفية.</p></div></div>
+        <div class="surah-header-box">
+          ${row("salawat", "ﷺ صلِّ على محمد — كل 15 دقيقة")}
+          ${row("istighfar", "استغفر الله العظيم — كل 30 دقيقة")}
+          ${row("voice", "🔊 صوت منطوق مع الإشعار")}
+          <button type="button" class="reader-btn primary" id="remTestBtn">جرّب التذكير الآن</button>
+        </div>
+        <div class="surah-header-box" style="margin-top:12px">
+          <h3>💾 السور المحفوظة للاستماع بدون إنترنت</h3>
+          ${saved.length ? saved.map((x) => { const meta = surahsMeta.find((s) => s[0] === x.num); return `<button type="button" class="reader-btn" data-open-surah="${x.num}" data-rc="${x.rc}" style="display:block;width:100%;margin:6px 0;text-align:right">▶️ سورة ${meta ? meta[1] : x.num}${x.rc >= 0 ? " — " + reciters[x.rc].name : ""}</button>`; }).join("") : `<span>لا توجد سور محفوظة. افتح أي سورة في المصحف واضغط «💾 حفظ بدون إنترنت».</span>`}
+        </div>`;
+      document.querySelectorAll("[data-rem]").forEach((cb) => cb.addEventListener("change", async () => {
+        const k = cb.dataset.rem; remind[k] = cb.checked;
+        if (cb.checked && k !== "voice" && typeof Notification !== "undefined" && Notification.permission === "default") {
+          try { await Notification.requestPermission(); } catch (_) {}
+        }
+        saveRemind();
+        if (cb.checked && k !== "voice") fireRemind(k);
+      }));
+      $("remTestBtn").addEventListener("click", () => fireRemind("salawat"));
+      document.querySelectorAll("[data-open-surah]").forEach((b) => b.addEventListener("click", () => {
+        activeView = "المصحف الشريف"; activeSurahNumber = parseInt(b.dataset.openSurah, 10);
+        const rc = parseInt(b.dataset.rc, 10); if (rc >= 0) selectedReciterIdx = rc;
+        render();
+      }));
+    }
+    startReminders();
 
     function render() {
       const hasQuery = $("search").value.trim().length > 0;
@@ -4396,6 +4659,9 @@
       quranEl.classList.remove("active");
       azkarEl.classList.remove("active");
       qiblaEl.classList.remove("active");
+      $("radioSection").classList.remove("active");
+      $("remindSection").classList.remove("active");
+      renderSuperTabs();
 
       renderCategories();
 
@@ -4403,39 +4669,48 @@
         return;
       }
 
-      if (activeCategory === "مواعيد القطارات") {
+      const view = SUPER[activeCategory] ? activeView : activeCategory;
+      const keepHeading = () => { if (SUPER[activeCategory]) $("heading").textContent = activeCategory; };
+      renderSuperTabs();
+
+      if (view === "مواعيد القطارات") {
         trainsEl.classList.add("active");
         renderTrainsSection();
         return;
       }
-
-      if (activeCategory === "أسعار الذهب") {
+      if (view === "أسعار الذهب") {
         goldEl.classList.add("active");
-        renderGoldSection();
+        renderGoldSection(); keepHeading();
         return;
       }
-
-      if (activeCategory === "أسعار العملات") {
+      if (view === "أسعار العملات") {
         fxEl.classList.add("active");
-        renderFxSection();
+        renderFxSection(); keepHeading();
         return;
       }
-
-      if (activeCategory === "المصحف الشريف") {
+      if (view === "المصحف الشريف") {
         quranEl.classList.add("active");
-        renderQuran();
+        renderQuran(); keepHeading();
         return;
       }
-
-      if (activeCategory === "الأذكار") {
+      if (view === "الأذكار") {
         azkarEl.classList.add("active");
-        renderAzkar();
+        renderAzkar(); keepHeading();
         return;
       }
-
-      if (activeCategory === "اتجاه القبلة") {
+      if (view === "اتجاه القبلة") {
         qiblaEl.classList.add("active");
-        renderQibla();
+        renderQibla(); keepHeading();
+        return;
+      }
+      if (view === "إذاعة القرآن") {
+        $("radioSection").classList.add("active");
+        renderRadio(); keepHeading();
+        return;
+      }
+      if (view === "تذكير وأوفلاين") {
+        $("remindSection").classList.add("active");
+        renderReminders(); keepHeading();
         return;
       }
 
@@ -4603,6 +4878,7 @@
 
     $("backToCategoriesBtn").addEventListener("click", () => {
       activeCategory = null;
+      activeView = null;
       activeSurahNumber = null;
       $("search").value = "";
       window.scrollTo({ top: 0, behavior: "smooth" });
