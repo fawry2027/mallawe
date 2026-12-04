@@ -2809,7 +2809,7 @@
       "أسعار الذهب والعملات": [["أسعار الذهب", "🪙"], ["أسعار العملات", "💱"]]
     };
     let activeView = null;
-    let quranMode = "surahs";
+    let quranMode = "pages";
     let quranPage = 1;
     let quranPageToken = 0;
     let activeSubgroup = null;
@@ -2947,10 +2947,11 @@
           activeCategory = btn.dataset.cat;
           activeSubgroup = null;
           activeView = SUPER[activeCategory] ? SUPER[activeCategory][0][0] : null;
-          quranMode = "surahs";
+          quranMode = "pages";
           activeSurahNumber = null;
           $("search").value = "";
           render();
+          if (quranReadingActive()) scrollToReader(true);
         });
       });
     }
@@ -3548,7 +3549,7 @@
 
       $("openPagesBtn").addEventListener("click", () => {
         quranPage = getLastQuranPage() || 1; quranMode = "pages";
-        render(); scrollToReader();
+        render(); scrollToReader(true);
       });
       $("saveAllPagesBtn").addEventListener("click", downloadAllQuranPages);
 
@@ -3565,7 +3566,7 @@
         btn.addEventListener("click", () => {
           const sn = parseInt(btn.dataset.openSurah, 10) || 1;
           quranPage = SURAH_PAGES[sn - 1] || 1; quranMode = "pages";
-          render(); scrollToReader();
+          render(); scrollToReader(true);
         });
       });
     }
@@ -4559,23 +4560,47 @@
       if (btn) btn.textContent = failed ? `💾 حُفظ ${604 - failed} صفحة — اضغط لإعادة المحاولة` : "✅ المصحف محفوظ كاملاً";
       showToast(failed ? "بعض الصفحات لم تُحفظ، أعد المحاولة" : "تم حفظ المصحف كاملاً للقراءة بدون إنترنت ✅");
     }
-    function scrollToReader() {
-      const el = document.querySelector(".active-category-card");
-      if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30);
+    /* يمرّر الصفحة إلى بداية نص الصفحة الحالية (وليس إلى أعلى الموقع) */
+    function scrollToReader(force) {
+      setTimeout(() => {
+        const el = $("mpage") || document.querySelector(".active-category-card");
+        if (!el) return;
+        const top = el.getBoundingClientRect().top;
+        if (force || top < 90) window.scrollTo({ top: Math.max(0, top + window.scrollY - 96) });
+      }, 40);
     }
-    function goQuranPage(n) {
+    function goQuranPage(n, force) {
       n = Math.max(1, Math.min(604, n));
       window.__pgDir = n < quranPage ? "prev" : "next";
       quranPage = n;
-      renderQuranPages(); scrollToReader();
+      renderQuranPages(force);
     }
-    async function renderQuranPages() {
-      const box = $("quranSection");
-      const n = quranPage;
-      const my = ++quranPageToken;
-      setLastQuranPage(n);
-      $("count").textContent = `صفحة ${n} من 604`;
-      $("search").placeholder = "";
+    let pgAudioOpen = false, pgAudioSurah = null;
+    function refreshAudioPanel(force) {
+      const panel = $("pgAudioPanel");
+      if (!panel) return;
+      panel.style.display = pgAudioOpen ? "" : "none";
+      if (!pgAudioOpen) return;
+      const sn = currentPageSurahs[0] || 1;
+      if (!force && pgAudioSurah === sn && panel.dataset.built === "1") return;
+      pgAudioSurah = sn; panel.dataset.built = "1";
+      const meta = surahsMeta.find((m) => m[0] === sn) || surahsMeta[0];
+      const url = `${reciters[selectedReciterIdx].base}${String(sn).padStart(3, "0")}.mp3`;
+      panel.innerHTML = `
+        <div class="audio-bar">
+          <div style="width:100%;font-weight:700">🎧 سورة ${escapeHTML(meta[1])}</div>
+          <select id="reciterSelect" class="reciter-select" aria-label="اختر القارئ">
+            ${reciters.map((r, i) => `<option value="${i}" ${i === selectedReciterIdx ? "selected" : ""}>🎙️ ${r.name}</option>`).join("")}
+          </select>
+          <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn">⬇️ تحميل MP3</button>
+          <button type="button" id="offlineSurahBtn" class="reader-btn download-mp3-btn">💾 حفظ بدون إنترنت</button>
+          <audio class="audio-player" controls preload="none" src="${url}"></audio>
+        </div>`;
+      $("reciterSelect").addEventListener("change", (e) => { selectedReciterIdx = parseInt(e.target.value, 10) || 0; refreshAudioPanel(true); });
+      $("downloadSurahBtn").addEventListener("click", () => downloadSurahMp3(url, `سورة ${meta[1]} - ${reciters[selectedReciterIdx].name}.mp3`));
+      setupOfflineSurah(url, sn);
+    }
+    function buildPagesShell(box) {
       box.innerHTML = `
         <div class="mushaf-reader">
           <div class="reader-toolbar">
@@ -4586,6 +4611,7 @@
               <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير الخط">أ+</button>
             </div>
           </div>
+          <div id="pgAudioPanel" style="display:none"></div>
           <div class="audio-bar" style="gap:8px">
             <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة">
               <option value="">📖 اذهب إلى سورة...</option>
@@ -4594,44 +4620,55 @@
             <input id="pgNum" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة" class="reciter-select" style="max-width:130px">
             <button type="button" class="reader-btn primary" id="pgGo">اذهب</button>
           </div>
-          <div id="mpage" class="ayahs-flow mpage" style="font-size:${quranFontSize}px"><div class="loader-box">جاري تحميل الصفحة ${n}...</div></div>
+          <div id="mpage" class="ayahs-flow mpage" style="font-size:${quranFontSize}px"></div>
           <div class="mpage-hint">اسحب لليمين ← الصفحة التالية · اسحب لليسار → الصفحة السابقة</div>
           <div class="reader-nav-footer">
-            <button type="button" class="reader-btn" id="pgPrev" ${n <= 1 ? "disabled" : ""}>→ الصفحة السابقة</button>
-            <span class="mpage-num">${n}</span>
-            <button type="button" class="reader-btn" id="pgNext" ${n >= 604 ? "disabled" : ""}>الصفحة التالية ←</button>
+            <button type="button" class="reader-btn" id="pgPrev">→ الصفحة السابقة</button>
+            <span class="mpage-num" id="pgNumLabel"></span>
+            <button type="button" class="reader-btn" id="pgNext">الصفحة التالية ←</button>
           </div>
         </div>`;
-      $("pgBack").addEventListener("click", () => { quranMode = "surahs"; clearReadingFlag(); render(); });
-      $("pgAudio").addEventListener("click", () => {
-        const sn = (currentPageSurahs[0]) || (surahsMeta.filter((m) => SURAH_PAGES[m[0] - 1] <= n).pop() || [1])[0];
-        activeSurahNumber = sn; quranMode = "surahs"; clearReadingFlag(); render(); scrollToReader();
-      });
-      $("pgPrev").addEventListener("click", () => goQuranPage(n - 1));
-      $("pgNext").addEventListener("click", () => goQuranPage(n + 1));
+      $("pgBack").addEventListener("click", () => { quranMode = "index"; clearReadingFlag(); render(); });
+      $("pgAudio").addEventListener("click", () => { pgAudioOpen = !pgAudioOpen; refreshAudioPanel(true); });
+      $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
+      $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); $("mpage").style.fontSize = quranFontSize + "px"; });
       $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(18, quranFontSize - 2); $("mpage").style.fontSize = quranFontSize + "px"; });
-      $("pgGo").addEventListener("click", () => { const v = parseInt($("pgNum").value, 10); if (v >= 1 && v <= 604) goQuranPage(v); else showToast("اكتب رقم من 1 إلى 604"); });
+      $("pgGo").addEventListener("click", () => { const v = parseInt($("pgNum").value, 10); if (v >= 1 && v <= 604) goQuranPage(v, true); else showToast("اكتب رقم من 1 إلى 604"); });
       $("pgNum").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pgGo").click(); });
-      $("pgSurah").addEventListener("change", async (e) => {
+      $("pgSurah").addEventListener("change", (e) => {
         const sn = parseInt(e.target.value, 10); if (!sn) return;
-        const pg = await surahStartPage(sn); if (pg) goQuranPage(pg); else e.target.value = "";
+        goQuranPage(SURAH_PAGES[sn - 1] || 1, true); e.target.value = "";
       });
       /* السحب لتقليب الصفحات: لليمين = التالية، لليسار = السابقة (مثل المصحف) */
-      const pageEl = box.querySelector(".mushaf-reader");
+      const area = box.querySelector(".mushaf-reader");
       let sx = null, sy = null;
-      pageEl.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-      pageEl.addEventListener("touchend", (e) => {
+      area.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      area.addEventListener("touchend", (e) => {
         if (sx === null) return;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         sx = null;
-        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goQuranPage(dx > 0 ? n + 1 : n - 1);
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goQuranPage(dx > 0 ? quranPage + 1 : quranPage - 1, true);
       }, { passive: true });
-
+    }
+    async function renderQuranPages(forceScroll) {
+      const box = $("quranSection");
+      if (!box.querySelector("#mpage")) buildPagesShell(box);
+      const n = quranPage;
+      const my = ++quranPageToken;
+      setLastQuranPage(n);
+      $("count").textContent = `صفحة ${n} من 604`;
+      $("search").placeholder = "";
+      $("pgPrev").disabled = n <= 1;
+      $("pgNext").disabled = n >= 604;
+      $("pgNumLabel").textContent = n;
+      const mp = $("mpage");
+      if (mp.offsetHeight) mp.style.minHeight = mp.offsetHeight + "px";   /* لا نُفرغ الصفحة أثناء التحميل حتى لا ينزلق التمرير لأعلى */
+      mp.style.opacity = mp.innerHTML ? "0.55" : "1";
       try {
         const ayahs = await loadQuranPage(n);
         if (my !== quranPageToken) return;
-        let html = "", lastSurah = null;
+        let html = "";
         ayahs.forEach((a) => {
           if (a.n === 1) {
             const meta = surahsMeta.find((m) => m[0] === a.s);
@@ -4643,11 +4680,17 @@
           html += `<span>${escapeHTML(text)} <span class="ayah-end">﴿${toArabicDigits(a.n)}﴾</span></span> `;
         });
         currentPageSurahs = [...new Set(ayahs.map((a) => a.s))];
-        $("mpage").innerHTML = html;
-        $("mpage").classList.add(window.__pgDir === "prev" ? "mpage-anim-prev" : "mpage-anim-next");
+        mp.innerHTML = html;
+        mp.style.minHeight = ""; mp.style.opacity = "1";
+        mp.classList.remove("mpage-anim-next", "mpage-anim-prev");
+        void mp.offsetWidth;
+        mp.classList.add(window.__pgDir === "prev" ? "mpage-anim-prev" : "mpage-anim-next");
+        refreshAudioPanel();
+        scrollToReader(forceScroll);
         loadQuranPage(n + 1).catch(() => {});
+        if (n > 1) loadQuranPage(n - 1).catch(() => {});
       } catch (_) {
-        if (my === quranPageToken) $("mpage").innerHTML = `<div class="loader-box">تعذر تحميل الصفحة، تأكد من الإنترنت (أو احفظ المصحف كاملاً من فهرس السور لتقرأه بدون إنترنت).</div>`;
+        if (my === quranPageToken) { mp.style.minHeight = ""; mp.style.opacity = "1"; mp.innerHTML = `<div class="loader-box">تعذر تحميل الصفحة، تأكد من الإنترنت (أو احفظ المصحف كاملاً من فهرس السور لتقرأه بدون إنترنت).</div>`; }
       }
     }
 
@@ -4707,7 +4750,7 @@
       el.style.display = "";
       el.innerHTML = tabs.map(([n, ic]) => `<button type="button" role="tab" class="subgroup-tab" data-view="${n}" aria-selected="${n === activeView}">${ic} ${n}</button>`).join("");
       el.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
-        activeView = b.dataset.view; quranMode = "surahs"; activeSurahNumber = null; $("search").value = ""; render();
+        activeView = b.dataset.view; quranMode = "pages"; activeSurahNumber = null; $("search").value = ""; render(); if (quranReadingActive()) scrollToReader(true);
       }));
     }
 
@@ -4939,15 +4982,19 @@
         } else fireRemind("salawat");
       });
       document.querySelectorAll("[data-open-surah]").forEach((b) => b.addEventListener("click", () => {
-        activeView = "المصحف الشريف"; quranMode = "surahs"; activeSurahNumber = parseInt(b.dataset.openSurah, 10);
+        activeView = "المصحف الشريف"; quranMode = "pages"; activeSurahNumber = null;
+        const sn = parseInt(b.dataset.openSurah, 10);
         const rc = parseInt(b.dataset.rc, 10); if (rc >= 0) selectedReciterIdx = rc;
-        render();
+        quranPage = SURAH_PAGES[sn - 1] || 1; pgAudioOpen = true; pgAudioSurah = null;
+        render(); scrollToReader(true);
       }));
     }
     startReminders();
 
     function render() {
       if (!quranReadingActive()) clearReadingFlag();
+      const sbox = document.querySelector(".search-box");
+      if (sbox) sbox.style.display = quranReadingActive() ? "none" : "";
       const hasQuery = $("search").value.trim().length > 0;
       $("clearSearch").classList.toggle("visible", hasQuery);
 
@@ -5238,7 +5285,7 @@
     try {
       if (localStorage.getItem(QREAD_KEY) === "1" && getLastQuranPage()) {
         activeCategory = "القسم الإسلامي"; activeView = "المصحف الشريف"; quranMode = "pages"; quranPage = getLastQuranPage();
-        setTimeout(scrollToReader, 400);
+        setTimeout(() => scrollToReader(true), 500);
       }
     } catch (_) {}
     document.addEventListener("visibilitychange", () => {
