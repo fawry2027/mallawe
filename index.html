@@ -1075,6 +1075,9 @@
       height: 38px;
     }
 
+    .mpage { text-align: justify; text-align-last: center; line-height: 2.3; min-height: 60vh; }
+    .mpage .surah-header-box { margin: 10px 0; text-align: center; }
+    .mpage-num { font-weight: 800; color: var(--primary, #0b2a6f); }
     .surah-header-box {
       text-align: center;
       background: var(--accent-soft);
@@ -2799,6 +2802,9 @@
       "أسعار الذهب والعملات": [["أسعار الذهب", "🪙"], ["أسعار العملات", "💱"]]
     };
     let activeView = null;
+    let quranMode = "surahs";
+    let quranPage = 1;
+    let quranPageToken = 0;
     let activeSubgroup = null;
     let activeSurahNumber = null;
     let activeAzkarGroup = "أذكار الصباح";
@@ -2934,6 +2940,7 @@
           activeCategory = btn.dataset.cat;
           activeSubgroup = null;
           activeView = SUPER[activeCategory] ? SUPER[activeCategory][0][0] : null;
+          quranMode = "surahs";
           activeSurahNumber = null;
           $("search").value = "";
           render();
@@ -3312,6 +3319,7 @@
 
       $("heading").textContent = "المصحف الشريف";
       $("search").placeholder = "ابحث باسم السورة أو رقمها (مثال: الكهف، يس، 18)...";
+      if (quranMode === "pages") { renderQuranPages(); return; }
 
       if (activeSurahNumber) {
         const meta = surahsMeta.find((s) => s[0] === activeSurahNumber) || surahsMeta[0];
@@ -3331,6 +3339,7 @@
           <div class="mushaf-reader">
             <div class="reader-toolbar">
               <button type="button" class="reader-btn" id="backToSurahs">← فهرس السور</button>
+              <button type="button" class="reader-btn" id="toPagesBtn">📄 عرض الصفحات</button>
               <div class="font-controls">
                 <button type="button" class="reader-btn" id="fontDec" aria-label="تصغير الخط">أ-</button>
                 <button type="button" class="reader-btn" id="fontInc" aria-label="تكبير الخط">أ+</button>
@@ -3367,6 +3376,13 @@
         $("backToSurahs").addEventListener("click", () => {
           activeSurahNumber = null;
           render();
+        });
+
+        $("toPagesBtn").addEventListener("click", async () => {
+          const pg = await surahStartPage(num);
+          quranPage = pg || getLastQuranPage() || 1;
+          quranMode = "pages"; activeSurahNumber = null;
+          render(); scrollToReader();
         });
 
         $("fontInc").addEventListener("click", () => {
@@ -3484,6 +3500,10 @@
                 : "اختر سورة للقراءة أو الاستماع، واضغط على رقم أي آية لوضع علامة"
             }</p>
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;width:100%">
+            <button type="button" id="openPagesBtn" class="bookmark-resume-btn">📄 قراءة بالصفحات${getLastQuranPage() ? ` (تابع صفحة ${getLastQuranPage()})` : ""}</button>
+            <button type="button" id="saveAllPagesBtn" class="bookmark-resume-btn">💾 حفظ المصحف كامل بدون إنترنت</button>
+          </div>
           ${
             bookmarkedMeta
               ? `<button type="button" id="resumeBookmarkBtn" class="bookmark-resume-btn">متابعة سورة ${escapeHTML(bookmarkedMeta[1])} (آية ${savedBookmark.ayah})</button>`
@@ -3518,6 +3538,12 @@
         `;
 
       quranContainer.innerHTML = bannerHTML + listHTML;
+
+      $("openPagesBtn").addEventListener("click", () => {
+        quranPage = getLastQuranPage() || 1; quranMode = "pages";
+        render(); scrollToReader();
+      });
+      $("saveAllPagesBtn").addEventListener("click", downloadAllQuranPages);
 
       const resumeBtn = $("resumeBookmarkBtn");
       if (resumeBtn && bookmarkedMeta) {
@@ -4472,6 +4498,139 @@
     }
 
 
+
+    /* ===== المصحف بالصفحات (604 صفحة) + تذكّر آخر صفحة ===== */
+    const QPAGE_KEY = "mallawi_quran_page", QREAD_KEY = "mallawi_quran_reading";
+    const pageMem = {};
+    function getLastQuranPage() { try { const n = parseInt(localStorage.getItem(QPAGE_KEY), 10); return n >= 1 && n <= 604 ? n : null; } catch (_) { return null; } }
+    function setLastQuranPage(n) { try { localStorage.setItem(QPAGE_KEY, String(n)); localStorage.setItem(QREAD_KEY, "1"); } catch (_) {} }
+    function clearReadingFlag() { try { localStorage.removeItem(QREAD_KEY); } catch (_) {} }
+    function quranReadingActive() { return activeCategory === "القسم الإسلامي" && activeView === "المصحف الشريف" && quranMode === "pages"; }
+    async function loadQuranPage(n) {
+      if (pageMem[n]) return pageMem[n];
+      try { const c = localStorage.getItem("mallawi_qp_" + n); if (c) { pageMem[n] = JSON.parse(c); return pageMem[n]; } } catch (_) {}
+      const res = await fetch(`https://api.alquran.cloud/v1/page/${n}/quran-uthmani`);
+      if (!res.ok) throw new Error("net");
+      const j = await res.json();
+      const ay = j.data.ayahs.map((a) => ({ s: a.surah.number, n: a.numberInSurah, t: a.text }));
+      pageMem[n] = ay;
+      try { localStorage.setItem("mallawi_qp_" + n, JSON.stringify(ay)); } catch (_) {}
+      return ay;
+    }
+    async function surahStartPage(num) {
+      try { const c = parseInt(localStorage.getItem("mallawi_sp_" + num), 10); if (c) return c; } catch (_) {}
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${num}:1/quran-uthmani`);
+        const j = await res.json();
+        const pg = j && j.data && j.data.page;
+        if (pg) { try { localStorage.setItem("mallawi_sp_" + num, String(pg)); } catch (_) {} return pg; }
+      } catch (_) {}
+      showToast("تعذر تحديد صفحة السورة، تأكد من الإنترنت");
+      return null;
+    }
+    let savingAllPages = false;
+    async function downloadAllQuranPages() {
+      if (savingAllPages) return;
+      savingAllPages = true;
+      const btn = $("saveAllPagesBtn");
+      let done = 0, failed = 0, next = 1;
+      const update = () => { if (btn) btn.textContent = `⏳ جاري الحفظ ${done}/604`; };
+      const worker = async () => {
+        while (next <= 604) {
+          const n = next++;
+          try { await loadQuranPage(n); } catch (_) { failed++; }
+          done++; if (done % 10 === 0) update();
+        }
+      };
+      update();
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      savingAllPages = false;
+      if (btn) btn.textContent = failed ? `💾 حُفظ ${604 - failed} صفحة — اضغط لإعادة المحاولة` : "✅ المصحف محفوظ كاملاً";
+      showToast(failed ? "بعض الصفحات لم تُحفظ، أعد المحاولة" : "تم حفظ المصحف كاملاً للقراءة بدون إنترنت ✅");
+    }
+    function scrollToReader() {
+      const el = document.querySelector(".active-category-card");
+      if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 30);
+    }
+    function goQuranPage(n) {
+      n = Math.max(1, Math.min(604, n));
+      quranPage = n;
+      renderQuranPages(); scrollToReader();
+    }
+    async function renderQuranPages() {
+      const box = $("quranSection");
+      const n = quranPage;
+      const my = ++quranPageToken;
+      setLastQuranPage(n);
+      $("count").textContent = `صفحة ${n} من 604`;
+      $("search").placeholder = "";
+      box.innerHTML = `
+        <div class="mushaf-reader">
+          <div class="reader-toolbar">
+            <button type="button" class="reader-btn" id="pgBack">← فهرس السور</button>
+            <div class="font-controls">
+              <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير الخط">أ-</button>
+              <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير الخط">أ+</button>
+            </div>
+          </div>
+          <div class="audio-bar" style="gap:8px">
+            <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة">
+              <option value="">📖 اذهب إلى سورة...</option>
+              ${surahsMeta.map((m) => `<option value="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</option>`).join("")}
+            </select>
+            <input id="pgNum" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة" class="reciter-select" style="max-width:130px">
+            <button type="button" class="reader-btn primary" id="pgGo">اذهب</button>
+          </div>
+          <div id="mpage" class="ayahs-flow mpage" style="font-size:${quranFontSize}px"><div class="loader-box">جاري تحميل الصفحة ${n}...</div></div>
+          <div class="reader-nav-footer">
+            <button type="button" class="reader-btn" id="pgPrev" ${n <= 1 ? "disabled" : ""}>→ الصفحة السابقة</button>
+            <span class="mpage-num">${n}</span>
+            <button type="button" class="reader-btn" id="pgNext" ${n >= 604 ? "disabled" : ""}>الصفحة التالية ←</button>
+          </div>
+        </div>`;
+      $("pgBack").addEventListener("click", () => { quranMode = "surahs"; clearReadingFlag(); render(); });
+      $("pgPrev").addEventListener("click", () => goQuranPage(n - 1));
+      $("pgNext").addEventListener("click", () => goQuranPage(n + 1));
+      $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); $("mpage").style.fontSize = quranFontSize + "px"; });
+      $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(18, quranFontSize - 2); $("mpage").style.fontSize = quranFontSize + "px"; });
+      $("pgGo").addEventListener("click", () => { const v = parseInt($("pgNum").value, 10); if (v >= 1 && v <= 604) goQuranPage(v); else showToast("اكتب رقم من 1 إلى 604"); });
+      $("pgNum").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pgGo").click(); });
+      $("pgSurah").addEventListener("change", async (e) => {
+        const sn = parseInt(e.target.value, 10); if (!sn) return;
+        const pg = await surahStartPage(sn); if (pg) goQuranPage(pg); else e.target.value = "";
+      });
+      /* السحب لتقليب الصفحات: لليمين = التالية، لليسار = السابقة (مثل المصحف) */
+      const pageEl = $("mpage");
+      let sx = null, sy = null;
+      pageEl.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      pageEl.addEventListener("touchend", (e) => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goQuranPage(dx > 0 ? n + 1 : n - 1);
+      }, { passive: true });
+
+      try {
+        const ayahs = await loadQuranPage(n);
+        if (my !== quranPageToken) return;
+        let html = "", lastSurah = null;
+        ayahs.forEach((a) => {
+          if (a.n === 1) {
+            const meta = surahsMeta.find((m) => m[0] === a.s);
+            html += `<div class="surah-header-box"><h3>سورة ${escapeHTML(meta ? meta[1] : a.s)}</h3></div>`;
+            if (a.s !== 1 && a.s !== 9) html += `<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
+          }
+          let text = a.t;
+          if (a.n === 1 && a.s !== 1 && normalizeArabic(text).startsWith("بسم")) text = text.split(" ").slice(4).join(" ");
+          html += `<span>${escapeHTML(text)} <span class="ayah-num" style="cursor:default">${a.n}</span></span> `;
+        });
+        $("mpage").innerHTML = html;
+        loadQuranPage(n + 1).catch(() => {});
+      } catch (_) {
+        if (my === quranPageToken) $("mpage").innerHTML = `<div class="loader-box">تعذر تحميل الصفحة، تأكد من الإنترنت (أو احفظ المصحف كاملاً من فهرس السور لتقرأه بدون إنترنت).</div>`;
+      }
+    }
+
     /* ===== الاستماع بدون إنترنت (حفظ السور في ذاكرة الجهاز) ===== */
     const QURAN_CACHE = "mallawi-quran-audio-v1";
     async function getCachedSurahBlob(url) {
@@ -4528,7 +4687,7 @@
       el.style.display = "";
       el.innerHTML = tabs.map(([n, ic]) => `<button type="button" role="tab" class="subgroup-tab" data-view="${n}" aria-selected="${n === activeView}">${ic} ${n}</button>`).join("");
       el.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
-        activeView = b.dataset.view; activeSurahNumber = null; $("search").value = ""; render();
+        activeView = b.dataset.view; quranMode = "surahs"; activeSurahNumber = null; $("search").value = ""; render();
       }));
     }
 
@@ -4760,7 +4919,7 @@
         } else fireRemind("salawat");
       });
       document.querySelectorAll("[data-open-surah]").forEach((b) => b.addEventListener("click", () => {
-        activeView = "المصحف الشريف"; activeSurahNumber = parseInt(b.dataset.openSurah, 10);
+        activeView = "المصحف الشريف"; quranMode = "surahs"; activeSurahNumber = parseInt(b.dataset.openSurah, 10);
         const rc = parseInt(b.dataset.rc, 10); if (rc >= 0) selectedReciterIdx = rc;
         render();
       }));
@@ -4768,6 +4927,7 @@
     startReminders();
 
     function render() {
+      if (!quranReadingActive()) clearReadingFlag();
       const hasQuery = $("search").value.trim().length > 0;
       $("clearSearch").classList.toggle("visible", hasQuery);
 
@@ -5055,6 +5215,12 @@
     autoSetupNotifications();
     loadMallawiPrayerTimes();
     nativeInit();
+    try {
+      if (localStorage.getItem(QREAD_KEY) === "1" && getLastQuranPage()) {
+        activeCategory = "القسم الإسلامي"; activeView = "المصحف الشريف"; quranMode = "pages"; quranPage = getLastQuranPage();
+        setTimeout(scrollToReader, 400);
+      }
+    } catch (_) {}
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) { scheduleNotifications(); if (IS_NATIVE) nativeSchedule(); }
     });
