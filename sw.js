@@ -1,4 +1,4 @@
-const CACHE = "mallawi-directory-v12";
+const CACHE = "mallawi-directory-v13";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
