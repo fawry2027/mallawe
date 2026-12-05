@@ -1916,6 +1916,10 @@
       background: var(--bg-card);
       box-shadow: var(--shadow-sm);
     }
+    .ev-input { width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 14px; }
+    .ev-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; }
+    .ev-past { opacity: .5; }
+    .ev-del { border: 0; background: transparent; font-size: 20px; cursor: pointer; }
     .notif-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--text-main); }
     .notif-note { margin: 0; font-size: 12px; line-height: 1.7; color: var(--text-muted); }
     .notif-main-btn {
@@ -2043,7 +2047,7 @@
     <section id="installBox" class="install-box" aria-label="تحميل التطبيق">
       <div class="install-box-title">لم تقم بتثبيت التطبيق بعد؟ اختر نظام هاتفك لتحميل التطبيق:</div>
       <button type="button" id="downloadAndroidBtn" class="install-os-btn android">
-        <span aria-hidden="true">🤖</span><span>تحميل التطبيق للأندرويد</span>
+        <span aria-hidden="true">🤖</span><span>تحميل التطبيق للأندرويد (APK)</span>
       </button>
       <button type="button" id="downloadIosBtn" class="install-os-btn ios">
         <span aria-hidden="true">🍎</span><span>تحميل التطبيق للآيفون</span>
@@ -2051,6 +2055,7 @@
     </section>
 
     <section id="prayerTimesBar" class="prayer-bar-card" aria-label="مواقيت الصلاة في ملوي"></section>
+    <section id="eventsBox" class="notif-box" aria-label="تذكيراتي"></section>
     <section id="notifBox" class="notif-box" aria-label="تنبيهات الأذان والأذكار"></section>
 
     <nav id="categoriesNav" aria-label="أقسام الخدمات">
@@ -3349,8 +3354,8 @@
               <button type="button" class="reader-btn" id="backToSurahs">← فهرس السور</button>
               <button type="button" class="reader-btn" id="toPagesBtn">📄 عرض الصفحات</button>
               <div class="font-controls">
-                <button type="button" class="reader-btn" id="fontDec" aria-label="تصغير الخط">أ-</button>
-                <button type="button" class="reader-btn" id="fontInc" aria-label="تكبير الخط">أ+</button>
+                <button type="button" class="reader-btn" id="fontDec" aria-label="تصغير خط القراءة">تصغير خط القراءة</button>
+                <button type="button" class="reader-btn" id="fontInc" aria-label="تكبير خط القراءة">تكبير خط القراءة</button>
                 <button type="button" class="reader-btn primary" id="saveBookmarkBtn">🔖 ${markedAyahInSurah ? `علامة آية ${markedAyahInSurah}` : "حفظ العلامة"}</button>
               </div>
             </div>
@@ -4605,10 +4610,10 @@
         <div class="mushaf-reader">
           <div class="reader-toolbar">
             <button type="button" class="reader-btn" id="pgBack">← فهرس السور</button>
-            <button type="button" class="reader-btn" id="pgAudio">🎧 استماع</button>
+            <button type="button" class="reader-btn" id="pgAudio">🎧 استماع وتحميل</button>
             <div class="font-controls">
-              <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير الخط">أ-</button>
-              <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير الخط">أ+</button>
+              <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير خط القراءة">تصغير خط القراءة</button>
+              <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير خط القراءة">تكبير خط القراءة</button>
             </div>
           </div>
           <div id="pgAudioPanel" style="display:none"></div>
@@ -4851,6 +4856,7 @@
           if (key === "Asr" && notifSettings.evening) push(new Date(at.getTime() + 20 * 60000), "azkar", "🌙 أذكار المساء", "حان وقت أذكار المساء، اضغط لفتحها.", "azkar");
         });
       }
+      myEvents.filter((e) => !e.fired).forEach((e) => push(new Date(e.at), "events", "⏰ تذكير", e.title, ""));
       /* صلِّ على محمد كل 15 دقيقة، واستغفر الله كل 30 دقيقة (لمدة 36 ساعة تتجدد كلما فتحت التطبيق) */
       const stepMs = 60000;
       const startMs = Math.ceil(now.getTime() / stepMs) * stepMs;
@@ -4882,6 +4888,7 @@
         await ch("salawat", "الصلاة على النبي ﷺ", "salawat.mp3", 4);
         await ch("istighfar", "الاستغفار", "istighfar.mp3", 4);
         await ch("azkar", "أذكار الصباح والمساء", "salawat.mp3", 4);
+        await LN.createChannel({ id: "events", name: "تذكيراتي", description: "تذكيرات المناسبات والمواعيد", importance: 5, visibility: 1, vibration: true });
         const pending = await LN.getPending();
         if (pending.notifications && pending.notifications.length) await LN.cancel({ notifications: pending.notifications });
         const list = await buildNativeSchedule();
@@ -4990,6 +4997,73 @@
       }));
     }
     startReminders();
+
+
+    /* ===== تذكيراتي: مناسبة أو موعد مهم بإشعار نصي وصوتي ===== */
+    let myEvents = [];
+    try { myEvents = JSON.parse(localStorage.getItem("mallawi_events") || "[]"); } catch (_) {}
+    function saveEvents() { try { localStorage.setItem("mallawi_events", JSON.stringify(myEvents)); } catch (_) {} }
+    function speakEvent(text) {
+      try {
+        if (!window.speechSynthesis) return;
+        const u = new SpeechSynthesisUtterance(text); u.lang = "ar-SA"; u.rate = 0.9;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    function renderEventsBox() {
+      const box = $("eventsBox");
+      if (!box) return;
+      const now = Date.now();
+      const list = [...myEvents].sort((a, b) => a.at - b.at);
+      const fmt = (ms) => new Date(ms).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+      const keep = { t: ($("evTitle") || {}).value || "", w: ($("evWhen") || {}).value || "" };
+      box.innerHTML = `
+        <h3 class="notif-title">📝 تذكيراتي (مناسبة أو موعد مهم)</h3>
+        <input id="evTitle" class="ev-input" type="text" maxlength="80" placeholder="اكتب المناسبة أو الموعد (مثال: موعد الدكتور)">
+        <input id="evWhen" class="ev-input" type="datetime-local">
+        <button type="button" id="evAdd" class="notif-main-btn">➕ إضافة التذكير</button>
+        <p class="notif-note">${IS_NATIVE ? "هيجيلك إشعار نصي وصوتي في الموعد حتى لو التطبيق مقفول." : "الإشعار بيوصل والتطبيق مفتوح أو شغال في الخلفية. حمّل تطبيق الأندرويد عشان يوصل وهو مقفول."}</p>
+        ${list.map((e) => `<div class="ev-row ${e.at < now ? "ev-past" : ""}"><div><b>${escapeHTML(e.title)}</b><div class="notif-note">${fmt(e.at)}${e.at < now ? " — انتهى" : ""}</div></div><button type="button" class="ev-del" data-del="${e.id}" aria-label="حذف التذكير">🗑️</button></div>`).join("")}`;
+      $("evTitle").value = keep.t; $("evWhen").value = keep.w;
+      $("evAdd").addEventListener("click", async () => {
+        const title = $("evTitle").value.trim();
+        const at = new Date($("evWhen").value).getTime();
+        if (!title) { showToast("اكتب المناسبة أو الموعد"); return; }
+        if (!at || at <= Date.now() + 10000) { showToast("اختار وقت جاي (بعد الآن)"); return; }
+        const id = (myEvents.reduce((m, e) => Math.max(m, e.id), 0) || 0) + 1;
+        myEvents.push({ id, title, at, fired: false });
+        saveEvents();
+        $("evTitle").value = ""; $("evWhen").value = "";
+        if (!IS_NATIVE && typeof Notification !== "undefined" && Notification.permission === "default") { try { await Notification.requestPermission(); } catch (_) {} }
+        renderEventsBox();
+        if (IS_NATIVE) nativeSchedule();
+        showToast("تمت إضافة التذكير ✅");
+      });
+      box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+        myEvents = myEvents.filter((e) => String(e.id) !== b.dataset.del);
+        saveEvents(); renderEventsBox();
+        if (IS_NATIVE) nativeSchedule();
+      }));
+    }
+    function checkEvents() {
+      const now = Date.now();
+      let changed = false;
+      myEvents.forEach((e) => {
+        if (e.fired || e.at > now) return;
+        e.fired = true; changed = true;
+        if (IS_NATIVE) return;   /* في التطبيق الإشعار يصل من النظام نفسه */
+        if (now - e.at > 6 * 3600000) return;
+        showToast("⏰ تذكير: " + e.title);
+        speakEvent("تذكير: " + e.title);
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") showAppNotification("⏰ تذكير", e.title, "event-" + e.id, "");
+      });
+      const cutoff = now - 7 * 86400000;
+      const before = myEvents.length;
+      myEvents = myEvents.filter((e) => !(e.fired && e.at < cutoff));
+      if (changed || before !== myEvents.length) { saveEvents(); renderEventsBox(); }
+    }
+    setInterval(checkEvents, 20000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkEvents(); });
 
     function render() {
       if (!quranReadingActive()) clearReadingFlag();
@@ -5262,7 +5336,12 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    $("downloadAndroidBtn").addEventListener("click", () => handleInstallClick("android"));
+    const APK_URL = "https://github.com/fawry2027/mallawi-app/releases/download/v1/app-debug.apk";
+    $("downloadAndroidBtn").addEventListener("click", () => {
+      showToast("جاري تحميل ملف التطبيق (APK)... بعد التحميل افتحه وثبّته");
+      window.location.href = APK_URL;
+    });
+    if (IS_NATIVE) { const ib = $("installBox"); if (ib) ib.hidden = true; }
     $("downloadIosBtn").addEventListener("click", () => handleInstallClick("ios"));
     $("installModalClose").addEventListener("click", closeInstallModal);
     $("installModal").addEventListener("click", (e) => {
@@ -5282,6 +5361,8 @@
     autoSetupNotifications();
     loadMallawiPrayerTimes();
     nativeInit();
+    renderEventsBox();
+    checkEvents();
     try {
       if (localStorage.getItem(QREAD_KEY) === "1" && getLastQuranPage()) {
         activeCategory = "القسم الإسلامي"; activeView = "المصحف الشريف"; quranMode = "pages"; quranPage = getLastQuranPage();
