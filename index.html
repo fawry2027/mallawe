@@ -1098,6 +1098,11 @@
     .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     .mf-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
     .mf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mf-full-btn { width: auto !important; padding: 0 14px; font-size: 14px !important; font-weight: 800; white-space: nowrap; }
+    .quran-section:not(.mf-full) .mf-wrap { padding: 0; }
+    .quran-section:not(.mf-full) .mf-frame { flex: none; }
+    .quran-section:not(.mf-full) .mpage.mf-text { flex: none; overflow: visible; min-height: 60vh; line-height: 2.2; }
+    .quran-section:not(.mf-full) .mf-drawer { position: static; max-height: none; box-shadow: none; }
     .mf-ibtn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); font-size: 18px; cursor: pointer; }
     .mf-page-label { font-weight: 800; color: var(--text-muted); font-size: 14px; }
     .mf-drawer { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 5; max-height: 70%; overflow-y: auto; background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.28); }
@@ -3295,7 +3300,8 @@
     };
     let activeView = null;
     let quranMode = "pages";
-    let quranOpen = false;   /* المصحف يفتح بملء الشاشة فقط لما المستخدم يختاره */
+    let quranOpen = true;    /* وضع القراءة */
+    let quranFull = false;   /* ملء الشاشة: بزرار أعلى القراءة فقط */
     let quranPage = 1;
     let quranPageToken = 0;
     let activeSubgroup = null;
@@ -3433,7 +3439,7 @@
           activeCategory = btn.dataset.cat;
           activeSubgroup = null;
           activeView = SUPER[activeCategory] ? SUPER[activeCategory][0][0] : null;
-          quranOpen = false;
+          quranFull = false;
           quranMode = "pages";
           activeSurahNumber = null;
           $("search").value = "";
@@ -3815,14 +3821,8 @@
       $("heading").textContent = "المصحف الشريف";
       $("search").placeholder = "ابحث باسم السورة أو رقمها (مثال: الكهف، يس، 18)...";
       if (quranMode === "pages") {
-        quranContainer.classList.toggle("mf-full", quranOpen);
-        if (quranOpen) { renderQuranPages(); return; }
-        const lp = getLastQuranPage();
-        quranContainer.innerHTML = `
-          <div class="quran-banner"><div class="quran-banner-info"><h3>📖 المصحف الشريف</h3><p>يفتح بملء الشاشة، تقلّب الصفحات بالسحب يميناً ويساراً.</p></div></div>
-          <button type="button" id="openMushafBtn" class="bookmark-resume-btn">📖 افتح المصحف${lp ? ` (تابع من صفحة ${lp})` : ""}</button>`;
-        $("openMushafBtn").addEventListener("click", () => { quranOpen = true; quranPage = getLastQuranPage() || quranPage || 1; render(); });
-        return;
+        quranContainer.classList.toggle("mf-full", quranFull);
+        renderQuranPages(); return;
       }
 
       if (activeSurahNumber) {
@@ -5156,14 +5156,15 @@
       const mp = $("mpage"); if (!mp) return;
       let size = quranFontSize;
       mp.style.fontSize = size + "px";
+      if (!quranFull) return;
       while (size > 13 && mp.scrollHeight > mp.clientHeight + 1) { size -= 1; mp.style.fontSize = size + "px"; }
     }
-    window.addEventListener("resize", () => { if (quranOpen) fitMushaf(); });
+    window.addEventListener("resize", () => { if (quranFull) fitMushaf(); });
     function buildPagesShell(box) {
       box.innerHTML = `
         <div class="mf-wrap">
           <div class="mf-top">
-            <button type="button" class="mf-ibtn" id="mfClose" aria-label="إغلاق المصحف">✕</button>
+            <button type="button" class="mf-ibtn mf-full-btn" id="mfClose" aria-label="ملء الشاشة"></button>
             <div class="mf-page-label" id="mfPageLbl"></div>
             <button type="button" class="mf-ibtn" id="mfTools" aria-label="أدوات المصحف: صوت وخط وانتقال">⚙️</button>
           </div>
@@ -5192,7 +5193,9 @@
             <button type="button" class="reader-btn" id="pgNext">التالية ←</button>
           </div>
         </div>`;
-      $("mfClose").addEventListener("click", () => { quranOpen = false; clearReadingFlag(); activeView = "الأذكار"; render(); });
+      const paintFullBtn = () => { const b = $("mfClose"); b.innerHTML = quranFull ? "⤡ تصغير" : "⛶ ملء الشاشة"; b.setAttribute("aria-label", quranFull ? "تصغير المصحف والرجوع للوضع العادي" : "فتح المصحف بملء الشاشة"); };
+      paintFullBtn();
+      $("mfClose").addEventListener("click", () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); });
       $("mfTools").addEventListener("click", () => { const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
       $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
       $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
@@ -5262,6 +5265,7 @@
         void mp.offsetWidth;
         mp.classList.add(window.__pgDir === "prev" ? "mpage-anim-prev" : "mpage-anim-next");
         refreshAudioPanel();
+        if (!quranFull) scrollToReader(forceScroll);
         loadQuranPage(n + 1).catch(() => {});
         if (n > 1) loadQuranPage(n - 1).catch(() => {});
       } catch (_) {
@@ -5325,7 +5329,7 @@
       el.style.display = "";
       el.innerHTML = tabs.map(([n, ic]) => `<button type="button" role="tab" class="subgroup-tab" data-view="${n}" aria-selected="${n === activeView}">${ic} ${n}</button>`).join("");
       el.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
-        activeView = b.dataset.view; quranMode = "pages"; quranOpen = (b.dataset.view === "المصحف الشريف"); if (quranOpen) quranPage = getLastQuranPage() || quranPage; activeSurahNumber = null; $("search").value = ""; render();
+        activeView = b.dataset.view; quranMode = "pages"; quranFull = false; activeSurahNumber = null; $("search").value = ""; render();
       }));
     }
 
@@ -5709,7 +5713,7 @@
 
     function render() {
       if (!quranReadingActive()) clearReadingFlag();
-      document.body.style.overflow = quranReadingActive() ? "hidden" : "";
+      document.body.style.overflow = (quranReadingActive() && quranFull) ? "hidden" : "";
       const sbox = document.querySelector(".search-box");
       if (sbox) sbox.style.display = quranReadingActive() ? "none" : "";
       const hasQuery = $("search").value.trim().length > 0;
