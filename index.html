@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b2a6f" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="دليل ملوي" />
+  <meta name="apple-mobile-web-app-title" content="دليل خدمات ملوي" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <script>
@@ -1094,6 +1094,25 @@
     .mpage { border: 2px solid #d9b45a; border-radius: 14px; padding: 18px 14px; background: linear-gradient(180deg,#fffdf6,#fbf5e2); color: #1b1b1b; box-shadow: inset 0 0 0 4px #fffdf6, inset 0 0 0 5px #e8d49b; }
     html.dark .mpage, body.dark .mpage { background: #1c1a14; color: #f1ead6; box-shadow: inset 0 0 0 4px #1c1a14, inset 0 0 0 5px #6b5a2a; }
     .ayah-end { color: #b58100; font-size: .8em; white-space: nowrap; }
+    /* ===== المصحف بملء الشاشة ===== */
+    .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+    .mf-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
+    .mf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mf-ibtn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); font-size: 18px; cursor: pointer; }
+    .mf-page-label { font-weight: 800; color: var(--text-muted); font-size: 14px; }
+    .mf-drawer { position: absolute; top: calc(60px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 5; max-height: 70%; overflow-y: auto; background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.28); }
+    .mf-frame { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 2px solid #d9b45a; border-radius: 14px; background: linear-gradient(180deg,#fffdf6,#fbf5e2); color: #1b1b1b; box-shadow: inset 0 0 0 4px #fffdf6, inset 0 0 0 5px #e8d49b; padding: 8px 6px 6px; }
+    html.dark .mf-frame, body.dark .mf-frame { background: #1c1a14; color: #f1ead6; box-shadow: inset 0 0 0 4px #1c1a14, inset 0 0 0 5px #6b5a2a; }
+    .mf-frame-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 10px 4px; padding: 5px 10px; border: 1.5px solid #d9b45a; border-radius: 10px; background: linear-gradient(90deg, rgba(217,180,90,.18), rgba(217,180,90,.34), rgba(217,180,90,.18)); }
+    .mf-surah-name { font-size: 20px; font-weight: 800; color: #8a6200; }
+    html.dark .mf-surah-name, body.dark .mf-surah-name { color: #f0c862; }
+    .mf-orn { color: #b58100; font-size: 16px; }
+    .mpage.mf-text { flex: 1; min-height: 0; overflow: hidden; border: 0; box-shadow: none; background: transparent; padding: 4px 12px; line-height: 1.95; }
+    .mpage.mf-text .surah-header-box { padding: 4px; margin: 4px 0; }
+    .mpage.mf-text .surah-header-box h3 { font-size: .8em; margin: 0; }
+    .mpage.mf-text .bismillah { font-size: .85em; margin: 2px 0; }
+    .mf-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .mf-foot .reader-btn { min-height: 40px; flex: 0 0 auto; }
     .mpage-hint { text-align: center; font-size: 12px; opacity: .65; margin: 8px 0; }
     .mpage-anim-next { animation: pgnext .25s ease; } .mpage-anim-prev { animation: pgprev .25s ease; }
     @keyframes pgnext { from { opacity: .2; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
@@ -2728,7 +2747,7 @@
     [
       ["معرض السلطان أبو العلا", HOME_CAT, "01552600387", "أمام مدرسة الصناعة بنات – ملوي", "سجاد ومفروشات", "سجاد ومفروشات"],
       ["مخبوزات وفطائر منزلية – توصيل دليفري", HOME_CAT, "01141020543", "ملوي", "توصيل دليفري", "مخبوزات وفطائر منزلية"],
-      ["محلات طيور الهنا", HOME_CAT, "01094141741", "أمام الكوبري القبلي – ملوي", "يوجد توصيل دليفري", "محلات"],
+      ["محلات طيور الهنا", HOME_CAT, "01094141741", "أمام الكوبري القبلي – ملوي", "يوجد توصيل دليفري", "محلات طيور"],
       ["المهاجر ترافيل للسياحة", "شركات سفر (أتوبيسات وطيران)", "01020032283", "شارع الجلاء بجوار فرع فودافون", "سفر وسياحة"]
     ].forEach((r) => data.push(r));
 
@@ -3266,7 +3285,7 @@
       "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]],
       "جامعات ومعاهد المنيا": [["جامعة المنيا", "🏛️"], ["جامعة المنيا الأهلية", "🎓"], ["جامعة دراية", "📘"], ["جامعة اللوتس", "🪷"], ["معاهد خاصة", "🏫"]]
     };
-    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات", "🏪"]];
+    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"]];
     const RESTO_TYPES = [["الكل", "🍽️"], ["مشويات وأكلات شرقية", "🍖"], ["فراخ ووجبات سريعة", "🍗"], ["كبدة", "🥩"], ["بيتزا وفطائر", "🍕"], ["كشري وأكلات شعبية", "🍲"], ["أسماك ومأكولات بحرية", "🐟"], ["كافيهات ومشروبات", "☕"]];
     SUBGROUPS["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة"] = [["صيدليات", "💊"], ["أطباء وعيادات", "🩺"], ["مستشفيات", "🏥"], ["معامل تحاليل", "🧪"], ["أشعة", "🩻"]];
     /* أقسام مدمجة: كل تبويب يفتح عرضاً مستقلاً */
@@ -3276,6 +3295,7 @@
     };
     let activeView = null;
     let quranMode = "pages";
+    let quranOpen = false;   /* المصحف يفتح بملء الشاشة فقط لما المستخدم يختاره */
     let quranPage = 1;
     let quranPageToken = 0;
     let activeSubgroup = null;
@@ -3413,6 +3433,7 @@
           activeCategory = btn.dataset.cat;
           activeSubgroup = null;
           activeView = SUPER[activeCategory] ? SUPER[activeCategory][0][0] : null;
+          quranOpen = false;
           quranMode = "pages";
           activeSurahNumber = null;
           $("search").value = "";
@@ -3793,7 +3814,16 @@
 
       $("heading").textContent = "المصحف الشريف";
       $("search").placeholder = "ابحث باسم السورة أو رقمها (مثال: الكهف، يس، 18)...";
-      if (quranMode === "pages") { renderQuranPages(); return; }
+      if (quranMode === "pages") {
+        quranContainer.classList.toggle("mf-full", quranOpen);
+        if (quranOpen) { renderQuranPages(); return; }
+        const lp = getLastQuranPage();
+        quranContainer.innerHTML = `
+          <div class="quran-banner"><div class="quran-banner-info"><h3>📖 المصحف الشريف</h3><p>يفتح بملء الشاشة، تقلّب الصفحات بالسحب يميناً ويساراً.</p></div></div>
+          <button type="button" id="openMushafBtn" class="bookmark-resume-btn">📖 افتح المصحف${lp ? ` (تابع من صفحة ${lp})` : ""}</button>`;
+        $("openMushafBtn").addEventListener("click", () => { quranOpen = true; quranPage = getLastQuranPage() || quranPage || 1; render(); });
+        return;
+      }
 
       if (activeSurahNumber) {
         const meta = surahsMeta.find((s) => s[0] === activeSurahNumber) || surahsMeta[0];
@@ -5038,7 +5068,7 @@
     function getLastQuranPage() { try { const n = parseInt(localStorage.getItem(QPAGE_KEY), 10); return n >= 1 && n <= 604 ? n : null; } catch (_) { return null; } }
     function setLastQuranPage(n) { try { localStorage.setItem(QPAGE_KEY, String(n)); localStorage.setItem(QREAD_KEY, "1"); } catch (_) {} }
     function clearReadingFlag() { try { localStorage.removeItem(QREAD_KEY); } catch (_) {} }
-    function quranReadingActive() { return activeCategory === "القسم الإسلامي" && activeView === "المصحف الشريف" && quranMode === "pages"; }
+    function quranReadingActive() { return quranOpen && activeCategory === "القسم الإسلامي" && activeView === "المصحف الشريف" && quranMode === "pages"; }
     async function loadQuranPage(n) {
       if (pageMem[n]) return pageMem[n];
       try { const c = localStorage.getItem("mallawi_qp_" + n); if (c) { pageMem[n] = JSON.parse(c); return pageMem[n]; } } catch (_) {}
@@ -5116,40 +5146,63 @@
           <select id="reciterSelect" class="reciter-select" aria-label="اختر القارئ" style="flex:1 1 100%">
             ${reciters.map((r, i) => `<option value="${i}" ${i === selectedReciterIdx ? "selected" : ""}>🎙️ ${r.name}</option>`).join("")}
           </select>
-          <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn" title="تحميل الصوت على موبايلك" aria-label="تحميل صوت سورة ${escapeHTML(meta[1])} على موبايلك">⬇️ تحميل الصوت</button>
-          <button type="button" id="offlineSurahBtn" class="reader-btn download-mp3-btn" title="حفظ بدون إنترنت" aria-label="حفظ للاستماع بدون إنترنت">💾</button>
+          <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn" style="flex:1 1 100%">⬇️ تحميل سورة ${escapeHTML(meta[1])} صوت</button>
           <audio class="audio-player" controls preload="none" src="${url}" aria-label="استماع سورة ${escapeHTML(meta[1])}"></audio>
         </div>`;
       $("reciterSelect").addEventListener("change", (e) => { selectedReciterIdx = parseInt(e.target.value, 10) || 0; refreshAudioPanel(true); });
       $("downloadSurahBtn").addEventListener("click", () => downloadSurahMp3(url, `سورة ${meta[1]} - ${reciters[selectedReciterIdx].name}.mp3`));
-      setupOfflineSurah(url, sn);
     }
+    function fitMushaf() {
+      const mp = $("mpage"); if (!mp) return;
+      let size = quranFontSize;
+      mp.style.fontSize = size + "px";
+      while (size > 13 && mp.scrollHeight > mp.clientHeight + 1) { size -= 1; mp.style.fontSize = size + "px"; }
+    }
+    window.addEventListener("resize", () => { if (quranOpen) fitMushaf(); });
     function buildPagesShell(box) {
       box.innerHTML = `
-        <div class="mushaf-reader">
-          <div id="pgAudioPanel"></div>
-          <div class="reader-toolbar">
-            <div class="font-controls">
-              <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير خط القراءة">تصغير خط القراءة</button>
-              <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير خط القراءة">تكبير خط القراءة</button>
+        <div class="mf-wrap">
+          <div class="mf-top">
+            <button type="button" class="mf-ibtn" id="mfClose" aria-label="إغلاق المصحف">✕</button>
+            <div class="mf-page-label" id="mfPageLbl"></div>
+            <button type="button" class="mf-ibtn" id="mfTools" aria-label="أدوات المصحف: صوت وخط وانتقال">⚙️</button>
+          </div>
+          <div id="mfDrawer" class="mf-drawer" style="display:none">
+            <div id="pgAudioPanel"></div>
+            <div class="font-controls" style="display:flex;gap:8px;margin:8px 0">
+              <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير خط القراءة" style="flex:1">تصغير خط القراءة</button>
+              <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير خط القراءة" style="flex:1">تكبير خط القراءة</button>
+            </div>
+            <div class="audio-bar" style="gap:8px">
+              <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة" style="flex:1 1 100%">
+                <option value="">📖 اذهب إلى سورة...</option>
+                ${surahsMeta.map((m) => `<option value="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</option>`).join("")}
+              </select>
+              <button type="button" class="reader-btn" id="pgMark" aria-label="وضع علامة آخر قراءة وصلت لها">🔖 علامة آخر قراءة</button>
+              <button type="button" class="reader-btn primary" id="pgMarkGo" style="display:none"></button>
             </div>
           </div>
-          <div class="audio-bar" style="gap:8px">
-            <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة" style="flex:1 1 100%">
-              <option value="">📖 اذهب إلى سورة...</option>
-              ${surahsMeta.map((m) => `<option value="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</option>`).join("")}
-            </select>
-            <button type="button" class="reader-btn" id="pgMark" aria-label="وضع علامة آخر قراءة وصلت لها">🔖 علامة آخر قراءة</button>
-            <button type="button" class="reader-btn primary" id="pgMarkGo" style="display:none"></button>
+          <div class="mf-frame">
+            <div class="mf-frame-head"><span class="mf-orn" aria-hidden="true">❁</span><span id="mfSurahName" class="mf-surah-name"></span><span class="mf-orn" aria-hidden="true">❁</span></div>
+            <div id="mpage" class="ayahs-flow mpage mf-text"></div>
           </div>
-          <div id="mpage" class="ayahs-flow mpage" style="font-size:${quranFontSize}px"></div>
-          <div class="mpage-hint">اسحب لليمين ← الصفحة التالية · اسحب لليسار → الصفحة السابقة</div>
-          <div class="reader-nav-footer">
-            <button type="button" class="reader-btn" id="pgPrev">→ الصفحة السابقة</button>
+          <div class="mf-foot">
+            <button type="button" class="reader-btn" id="pgPrev">→ السابقة</button>
             <span class="mpage-num" id="pgNumLabel"></span>
-            <button type="button" class="reader-btn" id="pgNext">الصفحة التالية ←</button>
+            <button type="button" class="reader-btn" id="pgNext">التالية ←</button>
           </div>
         </div>`;
+      $("mfClose").addEventListener("click", () => { quranOpen = false; clearReadingFlag(); activeView = "الأذكار"; render(); });
+      $("mfTools").addEventListener("click", () => { const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
+      $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
+      $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
+      $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); fitMushaf(); });
+      $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(16, quranFontSize - 2); fitMushaf(); });
+      $("pgSurah").addEventListener("change", (e) => {
+        const sn = parseInt(e.target.value, 10); if (!sn) return;
+        $("mfDrawer").style.display = "none";
+        goQuranPage(SURAH_PAGES[sn - 1] || 1, true); e.target.value = "";
+      });
       const getMark = () => { try { return parseInt(localStorage.getItem("mallawi_quran_mark") || "0", 10) || 0; } catch (_) { return 0; } };
       const paintMark = () => {
         const m = getMark(), go = $("pgMarkGo");
@@ -5159,16 +5212,8 @@
       paintMark();
       $("pgMark").addEventListener("click", () => { try { localStorage.setItem("mallawi_quran_mark", String(quranPage)); } catch (_) {} paintMark(); showToast(`تم وضع العلامة عند صفحة ${quranPage} 🔖`); });
       $("pgMarkGo").addEventListener("click", () => { const m = getMark(); if (m) goQuranPage(m, true); });
-      $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
-      $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
-      $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); $("mpage").style.fontSize = quranFontSize + "px"; });
-      $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(18, quranFontSize - 2); $("mpage").style.fontSize = quranFontSize + "px"; });
-      $("pgSurah").addEventListener("change", (e) => {
-        const sn = parseInt(e.target.value, 10); if (!sn) return;
-        goQuranPage(SURAH_PAGES[sn - 1] || 1, true); e.target.value = "";
-      });
       /* السحب لتقليب الصفحات: لليمين = التالية، لليسار = السابقة (مثل المصحف) */
-      const area = box.querySelector(".mushaf-reader");
+      const area = box.querySelector(".mf-wrap");
       let sx = null, sy = null;
       area.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
       area.addEventListener("touchend", (e) => {
@@ -5186,38 +5231,41 @@
       setLastQuranPage(n);
       $("count").textContent = `صفحة ${n} من 604`;
       $("search").placeholder = "";
+      $("mfPageLbl").textContent = `صفحة ${n} من 604`;
       $("pgPrev").disabled = n <= 1;
       $("pgNext").disabled = n >= 604;
       $("pgNumLabel").textContent = n;
       const mp = $("mpage");
-      if (mp.offsetHeight) mp.style.minHeight = mp.offsetHeight + "px";   /* لا نُفرغ الصفحة أثناء التحميل حتى لا ينزلق التمرير لأعلى */
       mp.style.opacity = mp.innerHTML ? "0.55" : "1";
       try {
         const ayahs = await loadQuranPage(n);
         if (my !== quranPageToken) return;
         let html = "";
+        const surahsHere = [...new Set(ayahs.map((a) => a.s))];
+        const nameOf = (sn) => { const m = surahsMeta.find((x) => x[0] === sn); return m ? m[1] : sn; };
+        $("mfSurahName").textContent = "سورة " + surahsHere.map(nameOf).join(" • ");
         ayahs.forEach((a) => {
           if (a.n === 1) {
-            const meta = surahsMeta.find((m) => m[0] === a.s);
-            html += `<div class="surah-header-box"><h3>سورة ${escapeHTML(meta ? meta[1] : a.s)}</h3></div>`;
+            /* اسم السورة الأولى في الصفحة ظاهر أعلى المصحف؛ نكرر الترويسة فقط لسورة تبدأ في منتصف الصفحة */
+            if (a.s !== surahsHere[0]) html += `<div class="surah-header-box mf-inline-head"><h3>سورة ${escapeHTML(nameOf(a.s))}</h3></div>`;
             if (a.s !== 1 && a.s !== 9) html += `<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
           }
           let text = a.t;
           if (a.n === 1 && a.s !== 1 && normalizeArabic(text).startsWith("بسم")) text = text.split(" ").slice(4).join(" ");
           html += `<span>${escapeHTML(text)} <span class="ayah-end">﴿${toArabicDigits(a.n)}﴾</span></span> `;
         });
-        currentPageSurahs = [...new Set(ayahs.map((a) => a.s))];
+        currentPageSurahs = surahsHere;
         mp.innerHTML = html;
-        mp.style.minHeight = ""; mp.style.opacity = "1";
+        mp.style.opacity = "1";
+        fitMushaf();
         mp.classList.remove("mpage-anim-next", "mpage-anim-prev");
         void mp.offsetWidth;
         mp.classList.add(window.__pgDir === "prev" ? "mpage-anim-prev" : "mpage-anim-next");
         refreshAudioPanel();
-        scrollToReader(forceScroll);
         loadQuranPage(n + 1).catch(() => {});
         if (n > 1) loadQuranPage(n - 1).catch(() => {});
       } catch (_) {
-        if (my === quranPageToken) { mp.style.minHeight = ""; mp.style.opacity = "1"; mp.innerHTML = `<div class="loader-box">تعذر تحميل الصفحة، تأكد من الإنترنت (أو احفظ المصحف كاملاً من فهرس السور لتقرأه بدون إنترنت).</div>`; }
+        if (my === quranPageToken) { mp.style.opacity = "1"; mp.innerHTML = `<div class="loader-box">تعذر تحميل الصفحة، تأكد من الإنترنت.</div>`; }
       }
     }
 
@@ -5277,7 +5325,7 @@
       el.style.display = "";
       el.innerHTML = tabs.map(([n, ic]) => `<button type="button" role="tab" class="subgroup-tab" data-view="${n}" aria-selected="${n === activeView}">${ic} ${n}</button>`).join("");
       el.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
-        activeView = b.dataset.view; quranMode = "pages"; activeSurahNumber = null; $("search").value = ""; render(); if (quranReadingActive()) scrollToReader(true);
+        activeView = b.dataset.view; quranMode = "pages"; quranOpen = (b.dataset.view === "المصحف الشريف"); if (quranOpen) quranPage = getLastQuranPage() || quranPage; activeSurahNumber = null; $("search").value = ""; render();
       }));
     }
 
@@ -5583,7 +5631,7 @@
         } else fireRemind("salawat");
       });
       document.querySelectorAll("[data-open-surah]").forEach((b) => b.addEventListener("click", () => {
-        activeView = "المصحف الشريف"; quranMode = "pages"; activeSurahNumber = null;
+        activeView = "المصحف الشريف"; quranMode = "pages"; quranOpen = true; activeSurahNumber = null;
         const sn = parseInt(b.dataset.openSurah, 10);
         const rc = parseInt(b.dataset.rc, 10); if (rc >= 0) selectedReciterIdx = rc;
         quranPage = SURAH_PAGES[sn - 1] || 1; pgAudioOpen = true; pgAudioSurah = null;
@@ -5661,6 +5709,7 @@
 
     function render() {
       if (!quranReadingActive()) clearReadingFlag();
+      document.body.style.overflow = quranReadingActive() ? "hidden" : "";
       const sbox = document.querySelector(".search-box");
       if (sbox) sbox.style.display = quranReadingActive() ? "none" : "";
       const hasQuery = $("search").value.trim().length > 0;
@@ -5824,6 +5873,7 @@
 
     function openInstallModal(forceIOS) {
       const ios = typeof forceIOS === "boolean" ? forceIOS : isIOSDevice();
+      $("installModalTitle").textContent = "تثبيت التطبيق على موبايلك";
       $("installModalIntro").textContent = ios
         ? "آبل بتسمح بالتثبيت بخطوتين بس (من Safari):"
         : "لو نافذة التثبيت ماظهرتش تلقائياً، اتبع الخطوات دي من متصفح Chrome:";
@@ -5950,10 +6000,29 @@
     });
 
     const APK_URL = "https://github.com/fawry2027/mallawi-app/releases/download/v1/app-debug.apk";
-    $("downloadAndroidBtn").addEventListener("click", () => {
-      showToast("جاري تحميل ملف التطبيق (APK)... بعد التحميل افتحه وثبّته");
-      window.location.href = APK_URL;
-    });
+    function openAndroidInstall(autoStart) {
+      $("installModalTitle").textContent = "تحميل وتثبيت «دليل خدمات ملوي»";
+      $("installModalIntro").textContent = "التطبيق بيتحمّل كملف، وأندرويد بيطلب منك تأكيد التثبيت بنفسك (ده من أمان الموبايل):";
+      $("installModalSteps").innerHTML = [
+        "اضغط زرار <b>«تحميل وتثبيت»</b> تحت، ولو متصفحك سأل اضغط <b>«تنزيل»</b>.",
+        "افتح الملف اللي نزل (من إشعار التحميل أو من «التنزيلات») واضغط <b>«تثبيت»</b>.",
+        "لو ظهرت رسالة «السماح بالتثبيت من هذا المصدر» اضغط <b>«الإعدادات»</b> وفعّل <b>«السماح»</b>، وارجع واضغط <b>«تثبيت»</b>.",
+        "افتح التطبيق، هتلاقيه باسم <b>دليل خدمات ملوي</b>."
+      ].map((t) => `<li>${t}</li>`).join("") + `<a id="apkNowBtn" href="${APK_URL}" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-top:12px">⬇️ تحميل وتثبيت</a>`;
+      $("installModal").classList.add("open");
+      if (autoStart) setTimeout(() => { try { window.location.href = APK_URL; } catch (_) {} }, 600);
+    }
+    $("downloadAndroidBtn").addEventListener("click", () => openAndroidInstall(true));
+    /* رابط الـQR الموحّد: ?install=1 يفتح خطوات التثبيت المناسبة للجهاز تلقائياً */
+    (function qrInstallLanding() {
+      try {
+        if (!/[?&]install=1/.test(location.search) || isStandaloneMode() || IS_NATIVE) return;
+        setTimeout(() => {
+          if (isIOSDevice()) openInstallModal(true);
+          else if (/android/i.test(navigator.userAgent)) openAndroidInstall(true);
+        }, 700);
+      } catch (_) {}
+    })();
     if (IS_NATIVE) { const ib = $("installBox"); if (ib) ib.hidden = true; }
     $("downloadIosBtn").addEventListener("click", () => handleInstallClick("ios"));
     $("installModalClose").addEventListener("click", closeInstallModal);
@@ -5978,8 +6047,7 @@
     checkEvents();
     try {
       if (localStorage.getItem(QREAD_KEY) === "1" && getLastQuranPage()) {
-        activeCategory = "القسم الإسلامي"; activeView = "المصحف الشريف"; quranMode = "pages"; quranPage = getLastQuranPage();
-        setTimeout(() => scrollToReader(true), 500);
+        activeCategory = "القسم الإسلامي"; activeView = "المصحف الشريف"; quranMode = "pages"; quranOpen = true; quranPage = getLastQuranPage();
       }
     } catch (_) {}
     document.addEventListener("visibilitychange", () => {
