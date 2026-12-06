@@ -4116,31 +4116,23 @@
       $("count").textContent = `${filteredQuickRoutes.length} خط سريع`;
       $("search").placeholder = "ابحث عن محطة أو خط (مثال: القاهرة، أسيوط، الإسكندرية)...";
 
-      const datalistOptions = trainStationsList
-        .map((st) => `<option value="${escapeHTML(st.ar)}"></option>`)
-        .join("");
+      const stationOptions = (sel) => {
+        const names = trainStationsList.map((st) => st.ar);
+        if (sel && !names.includes(sel)) names.unshift(sel);
+        return names.map((n) => `<option value="${escapeHTML(n)}" ${n === sel ? "selected" : ""}>${escapeHTML(n)}</option>`).join("");
+      };
 
       const routeUrl = buildEgyptTrainsRouteUrl(selectedFromStation, selectedToStation);
 
       container.innerHTML = `
         <div class="trains-planner-card">
-          <datalist id="egyptTrainStationsList">
-            ${datalistOptions}
-          </datalist>
-
           <div class="trains-route-row">
             <div class="station-field">
               <label for="fromStationInput" class="station-label">من محطة</label>
               <div class="station-input-wrap">
-                <input
-                  id="fromStationInput"
-                  type="search"
-                  list="egyptTrainStationsList"
-                  value="${escapeHTML(selectedFromStation)}"
-                  placeholder="ابحث واختر محطة القيام..."
-                  autocomplete="off"
-                  class="station-search-input"
-                />
+                <select id="fromStationInput" class="station-search-input" aria-label="اختر المحطة">
+                  ${stationOptions(selectedFromStation)}
+                </select>
               </div>
             </div>
 
@@ -4149,15 +4141,9 @@
             <div class="station-field">
               <label for="toStationInput" class="station-label">إلى محطة</label>
               <div class="station-input-wrap">
-                <input
-                  id="toStationInput"
-                  type="search"
-                  list="egyptTrainStationsList"
-                  value="${escapeHTML(selectedToStation)}"
-                  placeholder="ابحث واختر محطة الوصول..."
-                  autocomplete="off"
-                  class="station-search-input"
-                />
+                <select id="toStationInput" class="station-search-input" aria-label="اختر المحطة">
+                  ${stationOptions(selectedToStation)}
+                </select>
               </div>
             </div>
           </div>
@@ -4209,10 +4195,8 @@
         openBtn.textContent = `🚆 عرض مواعيد القطارات (${selectedFromStation || "اختر محطة"} ← ${selectedToStation || "اختر محطة"}) ↗`;
       };
 
-      fromInput.addEventListener("input", syncRouteButton);
-      toInput.addEventListener("input", syncRouteButton);
-      fromInput.addEventListener("focus", () => fromInput.select());
-      toInput.addEventListener("focus", () => toInput.select());
+      fromInput.addEventListener("change", syncRouteButton);
+      toInput.addEventListener("change", syncRouteButton);
 
       $("swapStationsBtn").addEventListener("click", () => {
         const temp = fromInput.value;
