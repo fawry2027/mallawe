@@ -3159,10 +3159,18 @@
 
     const reciters = [
       { name: "مشاري راشد العفاسي", base: "https://server8.mp3quran.net/afs/" },
-      { name: "عبد الباسط عبد الصمد", base: "https://server7.mp3quran.net/basit/" },
-      { name: "محمود خليل الحصري", base: "https://server13.mp3quran.net/husr/" },
+      { name: "عبد الباسط عبد الصمد – مرتل (مصر)", base: "https://server7.mp3quran.net/basit/" },
+      { name: "محمود خليل الحصري (مصر)", base: "https://server13.mp3quran.net/husr/" },
       { name: "ماهر المعيقلي", base: "https://server12.mp3quran.net/maher/" },
-      { name: "سعد الغامدي", base: "https://server7.mp3quran.net/s_gmd/" }
+      { name: "سعد الغامدي", base: "https://server7.mp3quran.net/s_gmd/" },
+      { name: "أحمد بن علي العجمي", base: "https://server10.mp3quran.net/ajm/" },
+      { name: "محمد صديق المنشاوي (مصر)", base: "https://server10.mp3quran.net/minsh/" },
+      { name: "عبد الباسط عبد الصمد – المصحف المجوّد (مصر)", base: "https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/" },
+      { name: "محمود علي البنا (مصر)", base: "https://server8.mp3quran.net/bna/" },
+      { name: "محمد محمود الطبلاوي (مصر)", base: "https://server12.mp3quran.net/tblawi/" },
+      { name: "أحمد نعينع (مصر)", base: "https://server11.mp3quran.net/ahmad_nu/" },
+      { name: "محمد رفعت (مصر)", base: "https://server14.mp3quran.net/refat/" },
+      { name: "محمود الشيمي (مصر)", base: "https://server10.mp3quran.net/sheimy/" }
     ];
 
     const EGYPT_TRAINS_URL = "https://egypttrains.com/";
@@ -5092,7 +5100,7 @@
       quranPage = n;
       renderQuranPages(force);
     }
-    let pgAudioOpen = false, pgAudioSurah = null;
+    let pgAudioOpen = true, pgAudioSurah = null;
     function refreshAudioPanel(force) {
       const panel = $("pgAudioPanel");
       if (!panel) return;
@@ -5105,13 +5113,12 @@
       const url = `${reciters[selectedReciterIdx].base}${String(sn).padStart(3, "0")}.mp3`;
       panel.innerHTML = `
         <div class="audio-bar">
-          <div style="width:100%;font-weight:700">🎧 سورة ${escapeHTML(meta[1])}</div>
-          <select id="reciterSelect" class="reciter-select" aria-label="اختر القارئ">
+          <select id="reciterSelect" class="reciter-select" aria-label="اختر القارئ" style="flex:1 1 100%">
             ${reciters.map((r, i) => `<option value="${i}" ${i === selectedReciterIdx ? "selected" : ""}>🎙️ ${r.name}</option>`).join("")}
           </select>
-          <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn">⬇️ تحميل MP3</button>
-          <button type="button" id="offlineSurahBtn" class="reader-btn download-mp3-btn">💾 حفظ بدون إنترنت</button>
-          <audio class="audio-player" controls preload="none" src="${url}"></audio>
+          <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn" title="تحميل الصوت على موبايلك" aria-label="تحميل صوت سورة ${escapeHTML(meta[1])} على موبايلك">⬇️ تحميل الصوت</button>
+          <button type="button" id="offlineSurahBtn" class="reader-btn download-mp3-btn" title="حفظ بدون إنترنت" aria-label="حفظ للاستماع بدون إنترنت">💾</button>
+          <audio class="audio-player" controls preload="none" src="${url}" aria-label="استماع سورة ${escapeHTML(meta[1])}"></audio>
         </div>`;
       $("reciterSelect").addEventListener("change", (e) => { selectedReciterIdx = parseInt(e.target.value, 10) || 0; refreshAudioPanel(true); });
       $("downloadSurahBtn").addEventListener("click", () => downloadSurahMp3(url, `سورة ${meta[1]} - ${reciters[selectedReciterIdx].name}.mp3`));
@@ -5120,22 +5127,20 @@
     function buildPagesShell(box) {
       box.innerHTML = `
         <div class="mushaf-reader">
+          <div id="pgAudioPanel"></div>
           <div class="reader-toolbar">
-            <button type="button" class="reader-btn" id="pgBack">← فهرس السور</button>
-            <button type="button" class="reader-btn" id="pgAudio">🎧 استماع وتحميل</button>
             <div class="font-controls">
               <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير خط القراءة">تصغير خط القراءة</button>
               <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير خط القراءة">تكبير خط القراءة</button>
             </div>
           </div>
-          <div id="pgAudioPanel" style="display:none"></div>
           <div class="audio-bar" style="gap:8px">
-            <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة">
+            <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة" style="flex:1 1 100%">
               <option value="">📖 اذهب إلى سورة...</option>
               ${surahsMeta.map((m) => `<option value="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</option>`).join("")}
             </select>
-            <input id="pgNum" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة" class="reciter-select" style="max-width:130px">
-            <button type="button" class="reader-btn primary" id="pgGo">اذهب</button>
+            <button type="button" class="reader-btn" id="pgMark" aria-label="وضع علامة آخر قراءة وصلت لها">🔖 علامة آخر قراءة</button>
+            <button type="button" class="reader-btn primary" id="pgMarkGo" style="display:none"></button>
           </div>
           <div id="mpage" class="ayahs-flow mpage" style="font-size:${quranFontSize}px"></div>
           <div class="mpage-hint">اسحب لليمين ← الصفحة التالية · اسحب لليسار → الصفحة السابقة</div>
@@ -5145,14 +5150,19 @@
             <button type="button" class="reader-btn" id="pgNext">الصفحة التالية ←</button>
           </div>
         </div>`;
-      $("pgBack").addEventListener("click", () => { quranMode = "index"; clearReadingFlag(); render(); });
-      $("pgAudio").addEventListener("click", () => { pgAudioOpen = !pgAudioOpen; refreshAudioPanel(true); });
+      const getMark = () => { try { return parseInt(localStorage.getItem("mallawi_quran_mark") || "0", 10) || 0; } catch (_) { return 0; } };
+      const paintMark = () => {
+        const m = getMark(), go = $("pgMarkGo");
+        go.style.display = m ? "" : "none";
+        go.textContent = m ? `📌 وصلت لها: صفحة ${m}` : "";
+      };
+      paintMark();
+      $("pgMark").addEventListener("click", () => { try { localStorage.setItem("mallawi_quran_mark", String(quranPage)); } catch (_) {} paintMark(); showToast(`تم وضع العلامة عند صفحة ${quranPage} 🔖`); });
+      $("pgMarkGo").addEventListener("click", () => { const m = getMark(); if (m) goQuranPage(m, true); });
       $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
       $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); $("mpage").style.fontSize = quranFontSize + "px"; });
       $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(18, quranFontSize - 2); $("mpage").style.fontSize = quranFontSize + "px"; });
-      $("pgGo").addEventListener("click", () => { const v = parseInt($("pgNum").value, 10); if (v >= 1 && v <= 604) goQuranPage(v, true); else showToast("اكتب رقم من 1 إلى 604"); });
-      $("pgNum").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pgGo").click(); });
       $("pgSurah").addEventListener("change", (e) => {
         const sn = parseInt(e.target.value, 10); if (!sn) return;
         goQuranPage(SURAH_PAGES[sn - 1] || 1, true); e.target.value = "";
@@ -5335,7 +5345,7 @@
 
     /* ===== إذاعة القرآن الكريم ===== */
     const RADIO_STATIONS = [
-      { name: "إذاعة القرآن الكريم من القاهرة", urls: ["https://stream.radiojar.com/8s5u5tpdtwzuv"] },
+      { name: "إذاعة القرآن الكريم من القاهرة", urls: ["https://stream.radiojar.com/8s5u5tpdtwzuv", "https://n12.radiojar.com/8s5u5tpdtwzuv", "https://n0c.radiojar.com/8s5u5tpdtwzuv", "https://n10.radiojar.com/8s5u5tpdtwzuv", "https://n04.radiojar.com/8s5u5tpdtwzuv"], page: "https://surahquran.com/Radio-Quran-Cairo.html" },
       { name: "إذاعة القرآن الكريم (منوعة)", urls: ["https://backup.qurango.net/radio/mix", "https://qurango.net/radio/mix"] },
       { name: "تلاوات خاشعة", urls: ["https://backup.qurango.net/radio/tarateel"] },
       { name: "الشيخ مشاري العفاسي", urls: ["https://backup.qurango.net/radio/mishary_alafasi"] }
@@ -5357,18 +5367,30 @@
       if (radioAudio && radioIdx === i && !radioAudio.paused) { radioAudio.pause(); radioAudio.src = ""; radioIdx = -1; renderRadio(); return; }
       if (radioAudio) { radioAudio.pause(); radioAudio.src = ""; }
       radioAudio = new Audio(); radioIdx = i;
+      radioAudio.preload = "none";
+      const my = radioAudio;
       if (st()) st().textContent = "⏳ جاري الاتصال بالبث...";
+      /* نجرّب كل رابط ونتأكد إن الصوت فعلاً بدأ (مش بس إن play() رجعت) مع مهلة لكل رابط */
+      const tryUrl = (u) => new Promise((resolve) => {
+        let done = false;
+        const finish = (ok) => { if (done) return; done = true; clearTimeout(timer); my.removeEventListener("playing", onOk); my.removeEventListener("error", onErr); resolve(ok); };
+        const onOk = () => finish(true), onErr = () => finish(false);
+        const timer = setTimeout(() => finish(false), 9000);
+        my.addEventListener("playing", onOk); my.addEventListener("error", onErr);
+        try { my.src = u; my.load(); const pr = my.play(); if (pr && pr.catch) pr.catch(() => finish(false)); } catch (_) { finish(false); }
+      });
       for (const u of RADIO_STATIONS[i].urls) {
-        try {
-          radioAudio.src = u;
-          await radioAudio.play();
+        if (my !== radioAudio) return;   /* المستخدم اختار إذاعة أخرى */
+        if (await tryUrl(u)) {
           renderRadio();
           if (st()) st().textContent = "🔊 البث شغال";
           return;
-        } catch (_) {}
+        }
       }
+      if (my !== radioAudio) return;
       radioIdx = -1; renderRadio();
-      if (st()) st().textContent = "تعذر تشغيل البث الآن، تأكد من الإنترنت أو جرّب إذاعة أخرى.";
+      const pg = RADIO_STATIONS[i].page;
+      if (st()) st().innerHTML = "تعذر تشغيل البث الآن، تأكد من الإنترنت أو جرّب إذاعة أخرى." + (pg ? `<br><a href="${pg}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">افتح الإذاعة في المتصفح ↗</a>` : "");
     }
 
 
