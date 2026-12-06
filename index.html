@@ -1098,6 +1098,7 @@
     .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     .mf-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
     .mf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .reciter-prompt { flex: 1 1 100%; font-weight: 800; font-size: 14px; color: var(--accent); margin-bottom: -2px; }
     .mf-top { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
     .mf-top .mf-ibtn { height: 40px; padding: 0 9px !important; font-size: 12.5px !important; }
     .ayah-tap { cursor: pointer; border-radius: 8px; padding: 0 2px; }
@@ -2762,6 +2763,7 @@
       ["معرض السلطان أبو العلا", HOME_CAT, "01552600387", "أمام مدرسة الصناعة بنات – ملوي", "سجاد ومفروشات", "سجاد ومفروشات"],
       ["مخبوزات وفطائر منزلية – توصيل دليفري", HOME_CAT, "01141020543", "ملوي", "توصيل دليفري", "مخبوزات وفطائر منزلية"],
       ["محلات طيور الهنا", HOME_CAT, "01094141741", "أمام الكوبري القبلي – ملوي", "يوجد توصيل دليفري", "محلات طيور"],
+      ["الصفوة كلين", HOME_CAT, "01000124323", "شارع محمود خليفة بجوار الاستراحة – ملوي", "مغسلة ملاس وسجاد", "مغسلة ملاس وسجاد"],
       ["المهاجر ترافيل للسياحة", "شركات سفر (أتوبيسات وطيران)", "01020032283", "شارع الجلاء بجوار فرع فودافون", "سفر وسياحة"]
     ].forEach((r) => data.push(r));
 
@@ -3299,7 +3301,7 @@
       "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]],
       "جامعات ومعاهد المنيا": [["جامعة المنيا", "🏛️"], ["جامعة المنيا الأهلية", "🎓"], ["جامعة دراية", "📘"], ["جامعة اللوتس", "🪷"], ["معاهد خاصة", "🏫"]]
     };
-    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"]];
+    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"], ["مغسلة ملاس وسجاد", "🧺"]];
     const RESTO_TYPES = [["الكل", "🍽️"], ["مشويات وأكلات شرقية", "🍖"], ["فراخ ووجبات سريعة", "🍗"], ["كبدة", "🥩"], ["بيتزا وفطائر", "🍕"], ["كشري وأكلات شعبية", "🍲"], ["أسماك ومأكولات بحرية", "🐟"], ["كافيهات ومشروبات", "☕"]];
     SUBGROUPS["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة"] = [["صيدليات", "💊"], ["أطباء وعيادات", "🩺"], ["مستشفيات", "🏥"], ["معامل تحاليل", "🧪"], ["أشعة", "🩻"]];
     /* أقسام مدمجة: كل تبويب يفتح عرضاً مستقلاً */
@@ -5152,7 +5154,8 @@
       const url = `${reciters[selectedReciterIdx].base}${String(sn).padStart(3, "0")}.mp3`;
       panel.innerHTML = `
         <div class="audio-bar">
-          <select id="reciterSelect" class="reciter-select" aria-label="اختر القارئ" style="flex:1 1 100%">
+          <label for="reciterSelect" class="reciter-prompt">👇 اضغط هنا واختار اسم الشيخ المناسب للاستماع</label>
+          <select id="reciterSelect" class="reciter-select" aria-label="اضغط هنا واختار اسم الشيخ المناسب للاستماع" style="flex:1 1 100%">
             ${reciters.map((r, i) => `<option value="${i}" ${i === selectedReciterIdx ? "selected" : ""}>🎙️ ${r.name}</option>`).join("")}
           </select>
           <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn" style="flex:1 1 100%">⬇️ تحميل سورة ${escapeHTML(meta[1])} صوت</button>
@@ -5175,7 +5178,7 @@
       box.innerHTML = `
         <div class="mf-wrap">
           <div class="mf-top">
-            <button type="button" class="mf-ibtn mf-full-btn" id="mfClose" aria-label="ملء الشاشة"></button>
+            <button type="button" class="mf-ibtn" id="mfClose" aria-label="تصغير المصحف" style="display:none">⤡</button>
             <button type="button" class="mf-ibtn mf-full-btn" id="pgMarkInfo" aria-label="بيانات العلامة">🔖 بيانات العلامة</button>
             <button type="button" class="mf-ibtn mf-full-btn" id="mfTools" aria-label="تحميل وإعدادات المصحف">⚙️ تحميل وإعدادات</button>
           </div>
@@ -5197,15 +5200,22 @@
             <div class="mf-frame-head"><span class="mf-orn" aria-hidden="true">❁</span><span id="mfSurahName" class="mf-surah-name"></span><span class="mf-orn" aria-hidden="true">❁</span></div>
             <div id="mpage" class="ayahs-flow mpage mf-text"></div>
           </div>
+          <div id="mfHint" class="reciter-prompt" style="text-align:center;color:var(--text-muted);font-weight:600;font-size:12.5px">👆 اضغط على صفحة المصحف لتكبيرها</div>
           <div class="mf-foot">
             <button type="button" class="reader-btn" id="pgPrev">→ السابقة</button>
             <span class="mpage-num" id="pgNumLabel"></span>
             <button type="button" class="reader-btn" id="pgNext">التالية ←</button>
           </div>
         </div>`;
-      const paintFullBtn = () => { const b = $("mfClose"); b.innerHTML = quranFull ? "⤡ تصغير" : "⛶ ملء الشاشة"; b.setAttribute("aria-label", quranFull ? "تصغير المصحف والرجوع للوضع العادي" : "فتح المصحف بملء الشاشة"); };
+      const paintFullBtn = () => { const b = $("mfClose"); b.style.display = quranFull ? "" : "none"; b.innerHTML = "⤡"; b.setAttribute("aria-label", "تصغير المصحف والرجوع للوضع العادي"); const h = $("mfHint"); if (h) h.style.display = quranFull ? "none" : ""; };
+      const toggleFull = () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); };
       paintFullBtn();
-      $("mfClose").addEventListener("click", () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); });
+      $("mfClose").addEventListener("click", toggleFull);
+      document.querySelector(".mf-frame").addEventListener("click", (e) => {
+        if (e.target.closest(".ayah-tap")) return;
+        const sel = window.getSelection && window.getSelection().toString(); if (sel) return;
+        toggleFull();
+      });
       $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
       $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
       $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
