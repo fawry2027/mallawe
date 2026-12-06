@@ -49,6 +49,20 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>دليل خدمات ملوي</title>
+  <meta name="description" content="دليل خدمات ملوي: أرقام وخدمات ومطاعم وماركت ومواقيت الصلاة والقطارات والقسم الإسلامي في تطبيق واحد." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="دليل خدمات ملوي" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="دليل خدمات ملوي" />
+  <meta property="og:description" content="أرقام وخدمات ومطاعم وماركت ومواقيت الصلاة والقطارات والقسم الإسلامي في تطبيق واحد. حمّله مجاناً." />
+  <meta property="og:url" content="https://fawry2027.github.io/mallawe/" />
+  <meta property="og:image" content="https://fawry2027.github.io/mallawe/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="دليل خدمات ملوي" />
+  <meta name="twitter:image" content="https://fawry2027.github.io/mallawe/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -1939,6 +1953,14 @@
     .tasbih-bar > div { height: 100%; background: linear-gradient(90deg, #d9b45a, #f5b800); transition: width .15s; }
     .tasbih-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .tasbih-total { font-size: 14px; color: var(--text-muted); }
+    .live-box { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 18px 8px; }
+    .live-icon { font-size: 54px; }
+    .live-title { margin: 0; font-size: 19px; color: var(--text-main); }
+    .live-note { margin: 0; font-size: 13px; color: var(--text-muted); }
+    .live-btn { display: block; width: 100%; max-width: 420px; box-sizing: border-box; padding: 15px 16px; border-radius: 16px; background: linear-gradient(135deg, #f5b800, #ffd34d); color: #0b2a6f; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 6px 18px rgba(245,184,0,.4); }
+    .live-btn:active { transform: scale(.98); }
+    .ios-arrow { text-align: center; font-size: 34px; animation: iosBounce 1s infinite; }
+    @keyframes iosBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
     .notif-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--text-main); }
     .notif-note { margin: 0; font-size: 12px; line-height: 1.7; color: var(--text-muted); }
     .notif-main-btn {
@@ -2135,6 +2157,7 @@
 
     <section id="list" class="cards-grid" aria-live="polite"></section>
     <section id="trainsSection" class="trains-panel" aria-label="مواعيد القطارات"></section>
+    <section id="liveSection" class="azkar-section" aria-label="بث مباشر مباريات beIN Sports"></section>
     <section id="goldSection" class="gold-section" aria-label="أسعار الذهب"></section>
     <section id="fxSection" class="fx-section" aria-label="أسعار العملات"></section>
     <section id="quranSection" class="quran-section" aria-label="المصحف الشريف"></section>
@@ -2584,7 +2607,8 @@
       ["مواعيد القطارات", "🚆"],
       ["أسعار الذهب والعملات", "💰"],
       ["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة", "🏥"],
-      ["مطاعم ملوي", "🍽️"],
+      ["احتياجات منزلية ومطاعم ومحلات", "🏠"],
+      ["بث مباشر مباريات beIN Sports", "📺"],
       ["دليل الدليفري ملوي", "🛵"],
       ["ماركت", "🏪"],
       ["البنوك", "🏦"],
@@ -2694,6 +2718,19 @@
       ["كاش باك للشحن", "دليل الدليفري ملوي", "01557250399", "نطاق الخدمة: ملوي", "دليفري"]
     ].forEach((r) => data.push(r));
 
+
+    /* ===== نقل المطاعم إلى قسم الاحتياجات المنزلية + تعديلات ===== */
+    const HOME_CAT = "احتياجات منزلية ومطاعم ومحلات";
+    data.forEach((it) => { if (it[1] === "مطاعم ملوي") { it[1] = HOME_CAT; it[5] = "مطاعم ملوي"; } });
+    data.forEach((it) => {
+      if (it[0] === "مطعم تاكل كبدة Tk") { it[0] = "مطعم تاكل كبدة"; it[2] = "01119575787"; it[4] = "كبدة"; it[6] = { note: "🍴 التخصص: كبدة فقط" }; }
+    });
+    [
+      ["معرض السلطان أبو العلا", HOME_CAT, "01552600387", "أمام مدرسة الصناعة بنات – ملوي", "سجاد ومفروشات", "سجاد ومفروشات"],
+      ["مخبوزات وفطائر منزلية – توصيل دليفري", HOME_CAT, "01141020543", "ملوي", "توصيل دليفري", "مخبوزات وفطائر منزلية"],
+      ["محلات طيور الهنا", HOME_CAT, "01094141741", "أمام الكوبري القبلي – ملوي", "يوجد توصيل دليفري", "محلات"],
+      ["المهاجر ترافيل للسياحة", "شركات سفر (أتوبيسات وطيران)", "01020032283", "شارع الجلاء بجوار فرع فودافون", "سفر وسياحة"]
+    ].forEach((r) => data.push(r));
 
     const azkarData = {
       "أذكار الصباح": [
@@ -3221,7 +3258,8 @@
       "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]],
       "جامعات ومعاهد المنيا": [["جامعة المنيا", "🏛️"], ["جامعة المنيا الأهلية", "🎓"], ["جامعة دراية", "📘"], ["جامعة اللوتس", "🪷"], ["معاهد خاصة", "🏫"]]
     };
-    SUBGROUPS["مطاعم ملوي"] = [["مشويات وأكلات شرقية", "🍖"], ["فراخ ووجبات سريعة", "🍗"], ["بيتزا وفطائر", "🍕"], ["كشري وأكلات شعبية", "🍲"], ["أسماك ومأكولات بحرية", "🐟"], ["كافيهات ومشروبات", "☕"]];
+    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات", "🏪"]];
+    const RESTO_TYPES = [["الكل", "🍽️"], ["مشويات وأكلات شرقية", "🍖"], ["فراخ ووجبات سريعة", "🍗"], ["كبدة", "🥩"], ["بيتزا وفطائر", "🍕"], ["كشري وأكلات شعبية", "🍲"], ["أسماك ومأكولات بحرية", "🐟"], ["كافيهات ومشروبات", "☕"]];
     SUBGROUPS["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة"] = [["صيدليات", "💊"], ["أطباء وعيادات", "🩺"], ["مستشفيات", "🏥"], ["معامل تحاليل", "🧪"], ["أشعة", "🩻"]];
     /* أقسام مدمجة: كل تبويب يفتح عرضاً مستقلاً */
     const SUPER = {
@@ -4386,7 +4424,6 @@
       }
 
       const showSpecs = !isAllMode && activeCategory === MED_CAT && currentGroup === "أطباء وعيادات";
-      if (!showSpecs) activeSpecialty = "الكل";
       if (showSpecs) {
         const inGroup = data.filter((it) => it[1] === activeCategory && it[5] === currentGroup && matchesQuery(it));
         const counts = {};
@@ -4398,12 +4435,26 @@
           </div>`;
       }
 
+      const showResto = !isAllMode && activeCategory === HOME_CAT && currentGroup === "مطاعم ملوي";
+      if (!showResto && !showSpecs) activeSpecialty = "الكل";
+      if (showResto) {
+        const inG = data.filter((it) => it[1] === activeCategory && it[5] === currentGroup && matchesQuery(it));
+        const cnt = {};
+        inG.forEach((it) => { cnt[it[4]] = (cnt[it[4]] || 0) + 1; });
+        if (activeSpecialty !== "الكل" && !cnt[activeSpecialty]) activeSpecialty = "الكل";
+        tabsHTML += `
+          <div class="subgroup-tabs spec-tabs" role="tablist" aria-label="أنواع المطاعم">
+            ${RESTO_TYPES.filter(([n]) => n === "الكل" || cnt[n]).map(([n, ic]) => `<button type="button" role="tab" class="subgroup-tab" data-spec="${escapeHTML(n)}" aria-selected="${n === activeSpecialty ? "true" : "false"}">${ic} ${escapeHTML(n)} <span class="subgroup-count">${n === "الكل" ? inG.length : cnt[n]}</span></button>`).join("")}
+          </div>`;
+      }
+
       const filtered = data.filter((item) => {
         const cat = item[1];
         const matchesCat = isAllMode ? true : cat === activeCategory;
         if (!matchesCat) return false;
         if (currentGroup && item[5] !== currentGroup) return false;
         if (showSpecs && activeSpecialty !== "الكل" && specialtyOf(item[4]) !== activeSpecialty) return false;
+        if (showResto && activeSpecialty !== "الكل" && item[4] !== activeSpecialty) return false;
         return matchesQuery(item);
       });
 
@@ -5599,6 +5650,7 @@
       const listEl = $("list");
       const trainsEl = $("trainsSection");
       const goldEl = $("goldSection");
+      $("liveSection").classList.remove("active");
       const fxEl = $("fxSection");
       const quranEl = $("quranSection");
       const azkarEl = $("azkarSection");
@@ -5641,6 +5693,20 @@
       if (view === "مواعيد القطارات") {
         trainsEl.classList.add("active");
         renderTrainsSection();
+        return;
+      }
+      if (view === "بث مباشر مباريات beIN Sports") {
+        $("liveSection").classList.add("active");
+        $("heading").textContent = "بث مباشر مباريات beIN Sports";
+        $("count").textContent = "بث مباشر";
+        $("search").placeholder = "";
+        $("liveSection").innerHTML = `
+          <div class="live-box">
+            <div class="live-icon" aria-hidden="true">📺</div>
+            <h3 class="live-title">مباريات beIN Sports بث مباشر</h3>
+            <p class="live-note">الرابط يفتح موقعاً خارجياً لعرض المباريات، وقد تظهر فيه إعلانات.</p>
+            <a class="live-btn" href="https://elkoranews.com/" target="_blank" rel="noopener noreferrer">⚽ اضغط هنا لمشاهدة المباريات مباشر</a>
+          </div>`;
         return;
       }
       if (view === "أسعار الذهب") {
@@ -5737,14 +5803,12 @@
     function openInstallModal(forceIOS) {
       const ios = typeof forceIOS === "boolean" ? forceIOS : isIOSDevice();
       $("installModalIntro").textContent = ios
-        ? "على الآيفون التثبيت بيتم من متصفح Safari:"
+        ? "آبل بتسمح بالتثبيت بخطوتين بس (من Safari):"
         : "لو نافذة التثبيت ماظهرتش تلقائياً، اتبع الخطوات دي من متصفح Chrome:";
       const steps = ios
         ? [
-            "افتح الموقع في متصفح <b>Safari</b>.",
-            "اضغط على زر المشاركة <b>⬆️</b> (أسفل الشاشة).",
-            "اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.",
-            "اضغط <b>«إضافة»</b> وهتلاقي أيقونة التطبيق على شاشتك."
+            "اضغط زر المشاركة <b>⬆️</b> اللي أسفل الشاشة.",
+            "اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>، وبكده الأيقونة بتظهر على شاشتك."
           ]
         : [
             "افتح الموقع في متصفح <b>Chrome</b>.",
@@ -5752,7 +5816,7 @@
             "اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.",
             "اضغط <b>«تثبيت»</b> وهتلاقي الأيقونة على شاشتك."
           ];
-      $("installModalSteps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
+      $("installModalSteps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("") + (ios ? '<div class="ios-arrow" aria-hidden="true">⬇️</div>' : "");
       $("installModal").classList.add("open");
     }
 
