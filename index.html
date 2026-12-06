@@ -1098,6 +1098,12 @@
     .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     .mf-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
     .mf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .station-input-wrap { position: relative; }
+    .station-dd { position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 30; max-height: 240px; overflow-y: auto; background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.2); }
+    .station-opt { display: block; width: 100%; text-align: right; padding: 11px 14px; border: 0; background: transparent; color: var(--text-main); font: inherit; font-size: 15px; cursor: pointer; border-bottom: 1px solid var(--border-color); }
+    .station-opt:last-child { border-bottom: 0; }
+    .station-opt:active, .station-opt:hover { background: var(--bg-subtle); }
+    .station-none { padding: 12px 14px; color: var(--text-muted); font-size: 14px; }
     .reciter-prompt { flex: 1 1 100%; font-weight: 800; font-size: 14px; color: var(--accent); margin-bottom: -2px; }
     .mf-top { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
     .mf-top .mf-ibtn { height: 40px; padding: 0 9px !important; font-size: 12.5px !important; }
@@ -4130,9 +4136,8 @@
             <div class="station-field">
               <label for="fromStationInput" class="station-label">من محطة</label>
               <div class="station-input-wrap">
-                <select id="fromStationInput" class="station-search-input" aria-label="اختر المحطة">
-                  ${stationOptions(selectedFromStation)}
-                </select>
+                <input id="fromStationInput" type="text" value="${escapeHTML(selectedFromStation)}" placeholder="اكتب حروف اسم المحطة أو اضغط للاختيار" autocomplete="off" autocapitalize="off" spellcheck="false" class="station-search-input" role="combobox" aria-autocomplete="list" aria-label="اكتب حروف اسم المحطة أو اضغط للاختيار" />
+                <div class="station-dd" hidden></div>
               </div>
             </div>
 
@@ -4141,9 +4146,8 @@
             <div class="station-field">
               <label for="toStationInput" class="station-label">إلى محطة</label>
               <div class="station-input-wrap">
-                <select id="toStationInput" class="station-search-input" aria-label="اختر المحطة">
-                  ${stationOptions(selectedToStation)}
-                </select>
+                <input id="toStationInput" type="text" value="${escapeHTML(selectedToStation)}" placeholder="اكتب حروف اسم المحطة أو اضغط للاختيار" autocomplete="off" autocapitalize="off" spellcheck="false" class="station-search-input" role="combobox" aria-autocomplete="list" aria-label="اكتب حروف اسم المحطة أو اضغط للاختيار" />
+                <div class="station-dd" hidden></div>
               </div>
             </div>
           </div>
@@ -4195,13 +4199,37 @@
         openBtn.textContent = `🚆 عرض مواعيد القطارات (${selectedFromStation || "اختر محطة"} ← ${selectedToStation || "اختر محطة"}) ↗`;
       };
 
-      fromInput.addEventListener("change", syncRouteButton);
-      toInput.addEventListener("change", syncRouteButton);
+      const stationNames = trainStationsList.map((st) => st.ar);
+      const attachCombo = (input) => {
+        const dd = input.parentElement.querySelector(".station-dd");
+        let lastValid = input.value;
+        const paint = (q) => {
+          const nq = normalizeArabic(q || "");
+          const starts = [], has = [];
+          stationNames.forEach((n) => { const nn = normalizeArabic(n); if (!nq || nn.startsWith(nq)) starts.push(n); else if (nn.includes(nq)) has.push(n); });
+          const list = starts.concat(has);
+          dd.innerHTML = list.length ? list.map((n) => `<button type="button" class="station-opt" data-n="${escapeHTML(n)}">${escapeHTML(n)}</button>`).join("") : `<div class="station-none">لا توجد محطة بهذا الاسم</div>`;
+          dd.hidden = false;
+        };
+        const choose = (n) => { input.value = n; lastValid = n; dd.hidden = true; syncRouteButton(); };
+        input.addEventListener("focus", () => { input.select(); paint(""); });
+        input.addEventListener("input", () => paint(input.value));
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const f = dd.querySelector(".station-opt"); if (f) choose(f.dataset.n); input.blur(); } });
+        dd.addEventListener("mousedown", (e) => e.preventDefault());   /* لا نفقد التركيز قبل الاختيار */
+        dd.addEventListener("click", (e) => { const o = e.target.closest(".station-opt"); if (o) choose(o.dataset.n); });
+        input.addEventListener("blur", () => setTimeout(() => {
+          dd.hidden = true;
+          if (!stationNames.includes(input.value.trim())) { input.value = lastValid; syncRouteButton(); }
+        }, 120));
+        input._setValid = (v) => { lastValid = v; };
+      };
+      attachCombo(fromInput); attachCombo(toInput);
 
       $("swapStationsBtn").addEventListener("click", () => {
         const temp = fromInput.value;
         fromInput.value = toInput.value;
         toInput.value = temp;
+        fromInput._setValid(fromInput.value); toInput._setValid(toInput.value);
         syncRouteButton();
       });
 
@@ -4209,6 +4237,7 @@
         btn.addEventListener("click", () => {
           fromInput.value = btn.dataset.quickFrom;
           toInput.value = btn.dataset.quickTo;
+          fromInput._setValid(fromInput.value); toInput._setValid(toInput.value);
           syncRouteButton();
           container.querySelectorAll("[data-quick-from]").forEach((b) => {
             b.classList.toggle("active", b === btn);
