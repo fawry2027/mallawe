@@ -1098,6 +1098,15 @@
     .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     .mf-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
     .mf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mf-top { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+    .mf-top .mf-ibtn { height: 40px; padding: 0 9px !important; font-size: 12.5px !important; }
+    .ayah-tap { cursor: pointer; border-radius: 8px; padding: 0 2px; }
+    .ayah-tap-marked { background: #f5b800; color: #0b2a6f; box-shadow: 0 0 0 2px #f5b800; }
+    .mf-markpop { position: absolute; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 6; background: var(--bg-card); border: 2px solid #d9b45a; border-radius: 16px; padding: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.28); text-align: center; }
+    .quran-section:not(.mf-full) .mf-markpop { position: static; margin-bottom: 8px; box-shadow: none; }
+    .mf-markpop-t { font-weight: 800; font-size: 16px; color: var(--text-main); }
+    .mf-markpop-d { margin: 6px 0 10px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+    .mf-markpop-a { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .mf-full-btn { width: auto !important; padding: 0 14px; font-size: 14px !important; font-weight: 800; white-space: nowrap; }
     .quran-section:not(.mf-full) .mf-wrap { padding: 0; }
     .quran-section:not(.mf-full) .mf-frame { flex: none; }
@@ -5147,10 +5156,12 @@
             ${reciters.map((r, i) => `<option value="${i}" ${i === selectedReciterIdx ? "selected" : ""}>🎙️ ${r.name}</option>`).join("")}
           </select>
           <button type="button" id="downloadSurahBtn" class="reader-btn download-mp3-btn" style="flex:1 1 100%">⬇️ تحميل سورة ${escapeHTML(meta[1])} صوت</button>
+          <button type="button" id="offlineSurahBtn" class="reader-btn download-mp3-btn" style="flex:1 1 100%">💾 تحميل واستماع بدون إنترنت</button>
           <audio class="audio-player" controls preload="none" src="${url}" aria-label="استماع سورة ${escapeHTML(meta[1])}"></audio>
         </div>`;
       $("reciterSelect").addEventListener("change", (e) => { selectedReciterIdx = parseInt(e.target.value, 10) || 0; refreshAudioPanel(true); });
       $("downloadSurahBtn").addEventListener("click", () => downloadSurahMp3(url, `سورة ${meta[1]} - ${reciters[selectedReciterIdx].name}.mp3`));
+      setupOfflineSurah(url, sn);
     }
     function fitMushaf() {
       const mp = $("mpage"); if (!mp) return;
@@ -5165,9 +5176,10 @@
         <div class="mf-wrap">
           <div class="mf-top">
             <button type="button" class="mf-ibtn mf-full-btn" id="mfClose" aria-label="ملء الشاشة"></button>
-            <div class="mf-page-label" id="mfPageLbl"></div>
-            <button type="button" class="mf-ibtn" id="mfTools" aria-label="أدوات المصحف: صوت وخط وانتقال">⚙️</button>
+            <button type="button" class="mf-ibtn mf-full-btn" id="pgMarkInfo" aria-label="بيانات العلامة">🔖 بيانات العلامة</button>
+            <button type="button" class="mf-ibtn mf-full-btn" id="mfTools" aria-label="تحميل وإعدادات المصحف">⚙️ تحميل وإعدادات</button>
           </div>
+          <div id="mfMarkPop" class="mf-markpop" style="display:none"></div>
           <div id="mfDrawer" class="mf-drawer" style="display:none">
             <div id="pgAudioPanel"></div>
             <div class="font-controls" style="display:flex;gap:8px;margin:8px 0">
@@ -5179,8 +5191,6 @@
                 <option value="">📖 اذهب إلى سورة...</option>
                 ${surahsMeta.map((m) => `<option value="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</option>`).join("")}
               </select>
-              <button type="button" class="reader-btn" id="pgMark" aria-label="وضع علامة آخر قراءة وصلت لها">🔖 علامة آخر قراءة</button>
-              <button type="button" class="reader-btn primary" id="pgMarkGo" style="display:none"></button>
             </div>
           </div>
           <div class="mf-frame">
@@ -5196,7 +5206,7 @@
       const paintFullBtn = () => { const b = $("mfClose"); b.innerHTML = quranFull ? "⤡ تصغير" : "⛶ ملء الشاشة"; b.setAttribute("aria-label", quranFull ? "تصغير المصحف والرجوع للوضع العادي" : "فتح المصحف بملء الشاشة"); };
       paintFullBtn();
       $("mfClose").addEventListener("click", () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); });
-      $("mfTools").addEventListener("click", () => { const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
+      $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
       $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
       $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); fitMushaf(); });
@@ -5206,15 +5216,34 @@
         $("mfDrawer").style.display = "none";
         goQuranPage(SURAH_PAGES[sn - 1] || 1, true); e.target.value = "";
       });
-      const getMark = () => { try { return parseInt(localStorage.getItem("mallawi_quran_mark") || "0", 10) || 0; } catch (_) { return 0; } };
-      const paintMark = () => {
-        const m = getMark(), go = $("pgMarkGo");
-        go.style.display = m ? "" : "none";
-        go.textContent = m ? `📌 وصلت لها: صفحة ${m}` : "";
+      const getMark = () => { try { return JSON.parse(localStorage.getItem("mallawi_quran_mark2") || "null"); } catch (_) { return null; } };
+      const nameOfS = (sn) => { const m = surahsMeta.find((x) => x[0] === sn); return m ? m[1] : sn; };
+      const mpMarkPaint = () => {
+        const m = getMark();
+        document.querySelectorAll("#mpage .ayah-tap").forEach((el) => el.classList.toggle("ayah-tap-marked", !!m && m.p === quranPage && +el.dataset.s === m.s && +el.dataset.n === m.n));
       };
-      paintMark();
-      $("pgMark").addEventListener("click", () => { try { localStorage.setItem("mallawi_quran_mark", String(quranPage)); } catch (_) {} paintMark(); showToast(`تم وضع العلامة عند صفحة ${quranPage} 🔖`); });
-      $("pgMarkGo").addEventListener("click", () => { const m = getMark(); if (m) goQuranPage(m, true); });
+      window.mpMarkPaint = mpMarkPaint;
+      const showMarkPop = () => {
+        const m = getMark(), pop = $("mfMarkPop");
+        if (!m) { pop.innerHTML = `<div class="mf-markpop-t">🔖 لا توجد علامة بعد</div><div class="mf-markpop-d">اضغط على رقم أي آية ﴿١﴾ داخل المصحف لتحفظ مكان وصولك.</div><div class="mf-markpop-a"><button type="button" class="reader-btn" data-act="close">تمام</button></div>`; }
+        else { pop.innerHTML = `<div class="mf-markpop-t">🔖 بيانات العلامة</div><div class="mf-markpop-d">سورة ${escapeHTML(nameOfS(m.s))} • آية ${m.n} • صفحة ${m.p}</div><div class="mf-markpop-a"><button type="button" class="reader-btn primary" data-act="go">اذهب إلى العلامة</button><button type="button" class="reader-btn" data-act="del">حذف العلامة</button><button type="button" class="reader-btn" data-act="close">إغلاق</button></div>`; }
+        pop.style.display = "";
+      };
+      $("pgMarkInfo").addEventListener("click", () => { $("mfDrawer").style.display = "none"; const pop = $("mfMarkPop"); if (pop.style.display === "") pop.style.display = "none"; else showMarkPop(); });
+      $("mfMarkPop").addEventListener("click", (e) => {
+        const act = e.target.closest("[data-act]"); if (!act) return;
+        const m = getMark(), pop = $("mfMarkPop");
+        if (act.dataset.act === "go" && m) { pop.style.display = "none"; goQuranPage(m.p, true); }
+        else if (act.dataset.act === "del") { try { localStorage.removeItem("mallawi_quran_mark2"); } catch (_) {} pop.style.display = "none"; mpMarkPaint(); showToast("تم حذف العلامة"); }
+        else pop.style.display = "none";
+      });
+      $("mpage").addEventListener("click", (e) => {
+        const t = e.target.closest(".ayah-tap"); if (!t) return;
+        const m = { p: quranPage, s: parseInt(t.dataset.s, 10), n: parseInt(t.dataset.n, 10) };
+        try { localStorage.setItem("mallawi_quran_mark2", JSON.stringify(m)); } catch (_) {}
+        mpMarkPaint();
+        showToast(`تم حفظ العلامة: سورة ${nameOfS(m.s)} • آية ${m.n} • صفحة ${m.p} 🔖`);
+      });
       /* السحب لتقليب الصفحات: لليمين = التالية، لليسار = السابقة (مثل المصحف) */
       const area = box.querySelector(".mf-wrap");
       let sx = null, sy = null;
@@ -5234,7 +5263,6 @@
       setLastQuranPage(n);
       $("count").textContent = `صفحة ${n} من 604`;
       $("search").placeholder = "";
-      $("mfPageLbl").textContent = `صفحة ${n} من 604`;
       $("pgPrev").disabled = n <= 1;
       $("pgNext").disabled = n >= 604;
       $("pgNumLabel").textContent = n;
@@ -5255,12 +5283,13 @@
           }
           let text = a.t;
           if (a.n === 1 && a.s !== 1 && normalizeArabic(text).startsWith("بسم")) text = text.split(" ").slice(4).join(" ");
-          html += `<span>${escapeHTML(text)} <span class="ayah-end">﴿${toArabicDigits(a.n)}﴾</span></span> `;
+          html += `<span>${escapeHTML(text)} <span class="ayah-end ayah-tap" role="button" tabindex="0" data-s="${a.s}" data-n="${a.n}" aria-label="حفظ علامة عند الآية ${a.n}">﴿${toArabicDigits(a.n)}﴾</span></span> `;
         });
         currentPageSurahs = surahsHere;
         mp.innerHTML = html;
         mp.style.opacity = "1";
         fitMushaf();
+        if (window.mpMarkPaint) window.mpMarkPaint();
         mp.classList.remove("mpage-anim-next", "mpage-anim-prev");
         void mp.offsetWidth;
         mp.classList.add(window.__pgDir === "prev" ? "mpage-anim-prev" : "mpage-anim-next");
@@ -5290,17 +5319,17 @@
       const useBlob = (blob) => {
         const objUrl = URL.createObjectURL(blob);
         player.src = objUrl;
-        btn.textContent = "✅ محفوظة (تعمل بدون إنترنت)";
+        btn.textContent = "✅ محمّلة (تعمل بدون إنترنت)";
       };
       btn.addEventListener("click", async () => {
         if (btn.dataset.saved === "1") {
           try { const c = await caches.open(QURAN_CACHE); await c.delete(url); } catch (_) {}
-          btn.dataset.saved = ""; btn.textContent = "💾 حفظ بدون إنترنت";
+          btn.dataset.saved = ""; btn.textContent = "💾 تحميل واستماع بدون إنترنت";
           player.src = url; showToast("تم حذف السورة من الذاكرة");
           return;
         }
         if (!("caches" in window)) { showToast("المتصفح لا يدعم الحفظ بدون إنترنت"); return; }
-        btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+        btn.disabled = true; btn.textContent = "⏳ جاري التحميل...";
         try {
           const res = await fetch(url, { mode: "cors" });
           if (!res.ok) throw new Error("bad");
@@ -5312,7 +5341,7 @@
           btn.dataset.saved = "1";
           showToast("تم الحفظ ✅ السورة هتشتغل بدون إنترنت");
         } catch (_) {
-          btn.textContent = "💾 حفظ بدون إنترنت";
+          btn.textContent = "💾 تحميل واستماع بدون إنترنت";
           showToast("تعذر الحفظ الآن، تأكد من الإنترنت وحاول تاني");
         } finally { btn.disabled = false; }
       });
