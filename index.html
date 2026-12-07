@@ -26,7 +26,7 @@
       var manifest = {
         id: base,
         name: "دليل خدمات ملوي",
-        short_name: "دليل ملوي",
+        short_name: "دليل خدمات ملوي",
         description: "دليل خدمات ملوي: أرقام وخدمات ومواقيت الصلاة والقطارات والمزيد",
         lang: "ar",
         dir: "rtl",
@@ -48,7 +48,16 @@
   </script>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <title>دليل خدمات ملوي</title>
+  <title>دليل خدمات ملوي – دليل ملوي: أرقام وخدمات ومطاعم ومواقيت الصلاة</title>
+  <link rel="canonical" href="https://fawry2027.github.io/mallawe/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="keywords" content="دليل ملوي, دليل خدمات ملوي, خدمات ملوي, أرقام ملوي, مطاعم ملوي, أطباء ملوي, صيدليات ملوي, مواعيد قطارات ملوي, مواقيت الصلاة ملوي, المنيا" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"WebSite","@id":"https://fawry2027.github.io/mallawe/#site","url":"https://fawry2027.github.io/mallawe/","name":"دليل خدمات ملوي","alternateName":["دليل ملوي","دليل خدمات ملوي","Mallawi Directory","Mallawi Guide"],"inLanguage":"ar","description":"دليل خدمات ملوي: أرقام وعناوين الأطباء والصيدليات والمطاعم والماركت والدليفري ومواعيد القطارات ومواقيت الصلاة والقسم الإسلامي في مدينة ملوي بمحافظة المنيا."},
+    {"@type":"WebApplication","name":"دليل خدمات ملوي","url":"https://fawry2027.github.io/mallawe/","applicationCategory":"UtilitiesApplication","operatingSystem":"Android, iOS, Web","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"image":"https://fawry2027.github.io/mallawe/og-image.png"}
+  ]}
+  </script>
   <meta name="description" content="دليل خدمات ملوي: أرقام وخدمات ومطاعم وماركت ومواقيت الصلاة والقطارات والقسم الإسلامي في تطبيق واحد." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="دليل خدمات ملوي" />
@@ -2138,6 +2147,13 @@
       </button>
     </div>
   </header>
+
+  <noscript>
+    <section style="padding:16px;line-height:1.9">
+      <h2>دليل خدمات ملوي</h2>
+      <p>دليل ملوي الشامل: أرقام وعناوين الأطباء والعيادات والمستشفيات والصيدليات والمعامل، المطاعم والماركت ودليل الدليفري، مواعيد القطارات، مواقيت الصلاة بتوقيت ملوي، المصحف الشريف والأذكار والمسبحة وبقية الخدمات في مدينة ملوي – محافظة المنيا.</p>
+    </section>
+  </noscript>
 
   <!-- المحتوى الرئيسي -->
   <main class="container main-content">
@@ -6056,26 +6072,46 @@
     });
 
     const APK_URL = "https://github.com/fawry2027/mallawi-app/releases/download/v1/app-debug.apk";
-    function openAndroidInstall(autoStart) {
-      $("installModalTitle").textContent = "تحميل وتثبيت «دليل خدمات ملوي»";
-      $("installModalIntro").textContent = "التطبيق بيتحمّل كملف، وأندرويد بيطلب منك تأكيد التثبيت بنفسك (ده من أمان الموبايل):";
-      $("installModalSteps").innerHTML = [
-        "اضغط زرار <b>«تحميل وتثبيت»</b> تحت، ولو متصفحك سأل اضغط <b>«تنزيل»</b>.",
-        "افتح الملف اللي نزل (من إشعار التحميل أو من «التنزيلات») واضغط <b>«تثبيت»</b>.",
-        "لو ظهرت رسالة «السماح بالتثبيت من هذا المصدر» اضغط <b>«الإعدادات»</b> وفعّل <b>«السماح»</b>، وارجع واضغط <b>«تثبيت»</b>.",
-        "افتح التطبيق، هتلاقيه باسم <b>دليل خدمات ملوي</b>."
-      ].map((t) => `<li>${t}</li>`).join("") + `<a id="apkNowBtn" href="${APK_URL}" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-top:12px">⬇️ تحميل وتثبيت</a>`;
-      $("installModal").classList.add("open");
-      if (autoStart) setTimeout(() => { try { window.location.href = APK_URL; } catch (_) {} }, 600);
+    async function directPwaInstall() {
+      const ev = window.__installEvt;
+      if (!ev) return false;
+      window.__installEvt = null;
+      try {
+        ev.prompt();
+        const choice = await ev.userChoice;
+        if (choice && choice.outcome === "accepted") { showToast("جاري تثبيت «دليل خدمات ملوي»... ✅"); return true; }
+      } catch (_) {}
+      return false;
     }
-    $("downloadAndroidBtn").addEventListener("click", () => openAndroidInstall(true));
+    function openAndroidInstall() {
+      const canDirect = !!window.__installEvt;
+      $("installModalTitle").textContent = "تثبيت «دليل خدمات ملوي»";
+      $("installModalIntro").textContent = canDirect ? "اختر طريقة التثبيت:" : "التطبيق بيتحمّل كملف، وأندرويد بيطلب منك تأكيد التثبيت بنفسك (ده من أمان الموبايل):";
+      const apkSteps = [
+        "اضغط <b>«تحميل ملف APK»</b> ولو متصفحك سأل اضغط <b>«تنزيل»</b>.",
+        "افتح الملف اللي نزل واضغط <b>«تثبيت»</b>، ولو طلب <b>«السماح بالتثبيت من هذا المصدر»</b> فعّله وارجع اضغط تثبيت."
+      ].map((t) => `<li>${t}</li>`).join("");
+      $("installModalSteps").innerHTML =
+        (canDirect ? `<a href="#" id="pwaNowBtn" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-bottom:10px">⚡ تثبيت مباشر الآن (بدون تحميل ملف)</a><div style="text-align:center;color:var(--text-muted);font-size:13px;margin:6px 0">أو بالملف:</div>` : "") +
+        apkSteps +
+        `<a id="apkNowBtn" href="${APK_URL}" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-top:12px">⬇️ تحميل ملف APK</a>`;
+      $("installModal").classList.add("open");
+      const pn = $("pwaNowBtn");
+      if (pn) pn.addEventListener("click", async (e) => { e.preventDefault(); closeInstallModal(); await directPwaInstall(); });
+    }
+    $("downloadAndroidBtn").addEventListener("click", async () => {
+      if (isStandaloneMode()) { showToast("التطبيق مثبت بالفعل على جهازك ✅"); return; }
+      /* التثبيت أولاً: لو المتصفح بيدعم التثبيت المباشر نثبّت فوراً، ولو رفض أو غير مدعوم نعرض تحميل الـAPK */
+      if (window.__installEvt) { if (await directPwaInstall()) return; }
+      openAndroidInstall();
+    });
     /* رابط الـQR الموحّد: ?install=1 يفتح خطوات التثبيت المناسبة للجهاز تلقائياً */
     (function qrInstallLanding() {
       try {
         if (!/[?&]install=1/.test(location.search) || isStandaloneMode() || IS_NATIVE) return;
         setTimeout(() => {
           if (isIOSDevice()) openInstallModal(true);
-          else if (/android/i.test(navigator.userAgent)) openAndroidInstall(true);
+          else if (/android/i.test(navigator.userAgent)) openAndroidInstall();
         }, 700);
       } catch (_) {}
     })();

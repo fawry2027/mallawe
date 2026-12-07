@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fawry2027.github.io/mallawe/sitemap.xml
