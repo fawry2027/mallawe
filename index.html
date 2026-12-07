@@ -6072,37 +6072,22 @@
     });
 
     const APK_URL = "https://github.com/fawry2027/mallawi-app/releases/download/v1/app-debug.apk";
-    async function directPwaInstall() {
-      const ev = window.__installEvt;
-      if (!ev) return false;
-      window.__installEvt = null;
-      try {
-        ev.prompt();
-        const choice = await ev.userChoice;
-        if (choice && choice.outcome === "accepted") { showToast("جاري تثبيت «دليل خدمات ملوي»... ✅"); return true; }
-      } catch (_) {}
-      return false;
-    }
     function openAndroidInstall() {
-      const canDirect = !!window.__installEvt;
-      $("installModalTitle").textContent = "تثبيت «دليل خدمات ملوي»";
-      $("installModalIntro").textContent = canDirect ? "اختر طريقة التثبيت:" : "التطبيق بيتحمّل كملف، وأندرويد بيطلب منك تأكيد التثبيت بنفسك (ده من أمان الموبايل):";
-      const apkSteps = [
-        "اضغط <b>«تحميل ملف APK»</b> ولو متصفحك سأل اضغط <b>«تنزيل»</b>.",
-        "افتح الملف اللي نزل واضغط <b>«تثبيت»</b>، ولو طلب <b>«السماح بالتثبيت من هذا المصدر»</b> فعّله وارجع اضغط تثبيت."
-      ].map((t) => `<li>${t}</li>`).join("");
-      $("installModalSteps").innerHTML =
-        (canDirect ? `<a href="#" id="pwaNowBtn" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-bottom:10px">⚡ تثبيت مباشر الآن (بدون تحميل ملف)</a><div style="text-align:center;color:var(--text-muted);font-size:13px;margin:6px 0">أو بالملف:</div>` : "") +
-        apkSteps +
-        `<a id="apkNowBtn" href="${APK_URL}" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-top:12px">⬇️ تحميل ملف APK</a>`;
+      /* ضغطة واحدة: يبدأ تحميل الـAPK فوراً وتظهر خطوات التثبيت (أندرويد نفسه هو اللي بيطلب التأكيد والأذونات) */
+      $("installModalTitle").textContent = "جاري تحميل «دليل خدمات ملوي»... ⬇️";
+      $("installModalIntro").textContent = "التحميل بدأ تلقائياً. لما يخلص:";
+      $("installModalSteps").innerHTML = [
+        "اضغط على <b>إشعار التحميل</b> اللي بيظهر فوق في الموبايل (أو افتح ملف التطبيق من «التنزيلات»).",
+        "اضغط <b>«تثبيت»</b>.",
+        "لو ظهرت رسالة <b>«السماح بالتثبيت من هذا المصدر»</b> اضغط <b>«الإعدادات»</b> وفعّل <b>«السماح»</b> ثم ارجع واضغط <b>«تثبيت»</b>.",
+        "افتح التطبيق، وهتلاقيه باسم <b>دليل خدمات ملوي</b>."
+      ].map((t) => `<li>${t}</li>`).join("") +
+        `<a id="apkNowBtn" href="${APK_URL}" class="install-os-btn android" style="display:flex;justify-content:center;text-decoration:none;margin-top:12px">لو التحميل ما بدأش اضغط هنا ⬇️</a>`;
       $("installModal").classList.add("open");
-      const pn = $("pwaNowBtn");
-      if (pn) pn.addEventListener("click", async (e) => { e.preventDefault(); closeInstallModal(); await directPwaInstall(); });
+      setTimeout(() => { try { window.location.href = APK_URL; } catch (_) {} }, 400);
     }
-    $("downloadAndroidBtn").addEventListener("click", async () => {
+    $("downloadAndroidBtn").addEventListener("click", () => {
       if (isStandaloneMode()) { showToast("التطبيق مثبت بالفعل على جهازك ✅"); return; }
-      /* التثبيت أولاً: لو المتصفح بيدعم التثبيت المباشر نثبّت فوراً، ولو رفض أو غير مدعوم نعرض تحميل الـAPK */
-      if (window.__installEvt) { if (await directPwaInstall()) return; }
       openAndroidInstall();
     });
     /* رابط الـQR الموحّد: ?install=1 يفتح خطوات التثبيت المناسبة للجهاز تلقائياً */
