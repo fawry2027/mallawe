@@ -6075,7 +6075,15 @@
     });
     /* زر الرجوع في الموبايل: خطوة واحدة للخلف بنفس مكان الصفحة، وما يخرجش من التطبيق بالغلط */
     (function backNav() {
-      try { history.replaceState({ mw: "root" }, ""); history.pushState({ mw: "home" }, ""); } catch (_) { return; }
+      try { history.replaceState({ mw: "root" }, ""); } catch (_) { return; }
+      /* كروم بيتجاهل أي خطوة تاريخ تتضاف بدون لمس من المستخدم، فبنضيف خطوة الحماية عند أول لمسة */
+      let guarded = false;
+      const addGuard = () => {
+        if (guarded) return; guarded = true;
+        ["pointerdown", "touchstart", "keydown"].forEach((ev) => document.removeEventListener(ev, addGuard, true));
+        try { if (history.state && history.state.mw === "root") history.pushState({ mw: "home" }, ""); } catch (_) {}
+      };
+      ["pointerdown", "touchstart", "keydown"].forEach((ev) => document.addEventListener(ev, addGuard, { capture: true, passive: true }));
       let armed = false, t = null;
       window.addEventListener("popstate", () => {
         const mfc = $("mfClose");
