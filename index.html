@@ -2785,6 +2785,7 @@
       ["معرض السلطان أبو العلا", HOME_CAT, "01552600387", "أمام مدرسة الصناعة بنات – ملوي", "سجاد ومفروشات", "سجاد ومفروشات"],
       ["مخبوزات وفطائر منزلية – توصيل دليفري", HOME_CAT, "01141020543", "ملوي", "توصيل دليفري", "مخبوزات وفطائر منزلية"],
       ["محلات طيور الهنا", HOME_CAT, "01094141741", "أمام الكوبري القبلي – ملوي", "يوجد توصيل دليفري", "محلات طيور"],
+      ["معرض الجوهري للأثاث المنزلي", HOME_CAT, "01068252521", "ميدان الثانوية بنات – ملوي", "أثاث منزلي", "أثاث منزلي"],
       ["الصفوة كلين", HOME_CAT, "01000124323", "شارع محمود خليفة بجوار الاستراحة – ملوي", "مغسلة ملاس وسجاد", "مغسلة ملاس وسجاد"],
       ["المهاجر ترافيل للسياحة", "شركات سفر (أتوبيسات وطيران)", "01020032283", "شارع الجلاء بجوار فرع فودافون", "سفر وسياحة"]
     ].forEach((r) => data.push(r));
@@ -3323,7 +3324,7 @@
       "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]],
       "جامعات ومعاهد المنيا": [["جامعة المنيا", "🏛️"], ["جامعة المنيا الأهلية", "🎓"], ["جامعة دراية", "📘"], ["جامعة اللوتس", "🪷"], ["معاهد خاصة", "🏫"]]
     };
-    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"], ["مغسلة ملاس وسجاد", "🧺"]];
+    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"], ["مغسلة ملاس وسجاد", "🧺"], ["أثاث منزلي", "🛏️"]];
     const RESTO_TYPES = [["الكل", "🍽️"], ["مشويات وأكلات شرقية", "🍖"], ["فراخ ووجبات سريعة", "🍗"], ["كبدة", "🥩"], ["بيتزا وفطائر", "🍕"], ["كشري وأكلات شعبية", "🍲"], ["أسماك ومأكولات بحرية", "🐟"], ["كافيهات ومشروبات", "☕"]];
     SUBGROUPS["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة"] = [["صيدليات", "💊"], ["أطباء وعيادات", "🩺"], ["مستشفيات", "🏥"], ["معامل تحاليل", "🧪"], ["أشعة", "🩻"]];
     /* أقسام مدمجة: كل تبويب يفتح عرضاً مستقلاً */
@@ -3476,6 +3477,8 @@
           quranMode = "pages";
           activeSurahNumber = null;
           $("search").value = "";
+          window.__homeScroll = window.scrollY;
+          try { history.pushState({ mw: "cat" }, ""); } catch (_) {}
           render();
           if (quranReadingActive()) scrollToReader(true);
         });
@@ -5207,7 +5210,7 @@
       box.innerHTML = `
         <div class="mf-wrap">
           <div class="mf-top">
-            <button type="button" class="mf-ibtn" id="mfClose" aria-label="تصغير المصحف" style="display:none">⤡</button>
+            <button type="button" class="mf-ibtn" id="mfClose" aria-label="رجوع وتصغير المصحف" style="display:none">رجوع</button>
             <button type="button" class="mf-ibtn mf-full-btn" id="pgMarkInfo" aria-label="بيانات العلامة">🔖 بيانات العلامة</button>
             <button type="button" class="mf-ibtn mf-full-btn" id="mfTools" aria-label="تحميل وإعدادات المصحف">⚙️ تحميل وإعدادات</button>
           </div>
@@ -5236,7 +5239,7 @@
             <button type="button" class="reader-btn" id="pgNext">التالية ←</button>
           </div>
         </div>`;
-      const paintFullBtn = () => { const b = $("mfClose"); b.style.display = quranFull ? "" : "none"; b.innerHTML = "⤡"; b.setAttribute("aria-label", "تصغير المصحف والرجوع للوضع العادي"); const h = $("mfHint"); if (h) h.style.display = quranFull ? "none" : ""; };
+      const paintFullBtn = () => { const b = $("mfClose"); b.style.display = quranFull ? "" : "none"; b.innerHTML = "رجوع"; b.setAttribute("aria-label", "رجوع وتصغير المصحف"); const h = $("mfHint"); if (h) h.style.display = quranFull ? "none" : ""; };
       const toggleFull = () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); };
       paintFullBtn();
       $("mfClose").addEventListener("click", toggleFull);
@@ -6054,14 +6057,41 @@
       render();
     });
 
-    $("backToCategoriesBtn").addEventListener("click", () => {
+    function leaveCategory(restore) {
       activeCategory = null;
       activeView = null;
       activeSurahNumber = null;
+      quranFull = false;
+      document.body.style.overflow = "";
       $("search").value = "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
       render();
+      const y = restore ? (window.__homeScroll || 0) : 0;
+      window.scrollTo(0, y);
+      requestAnimationFrame(() => window.scrollTo(0, y));
+    }
+    $("backToCategoriesBtn").addEventListener("click", () => {
+      if (history.state && history.state.mw === "cat") history.back();
+      else leaveCategory(false);
     });
+    /* زر الرجوع في الموبايل: خطوة واحدة للخلف بنفس مكان الصفحة، وما يخرجش من التطبيق بالغلط */
+    (function backNav() {
+      try { history.replaceState({ mw: "root" }, ""); history.pushState({ mw: "home" }, ""); } catch (_) { return; }
+      let armed = false, t = null;
+      window.addEventListener("popstate", () => {
+        const mfc = $("mfClose");
+        if (quranFull && mfc) { try { history.pushState({ mw: "cat" }, ""); } catch (_) {} mfc.click(); return; }
+        if (activeCategory) {
+          leaveCategory(true);
+          if (!(history.state && history.state.mw === "home")) { try { history.pushState({ mw: "home" }, ""); } catch (_) {} }
+          return;
+        }
+        if (history.state && history.state.mw === "home") return;
+        if (armed) { clearTimeout(t); history.back(); return; }
+        armed = true; clearTimeout(t); t = setTimeout(() => { armed = false; }, 2200);
+        try { history.pushState({ mw: "home" }, ""); } catch (_) {}
+        showToast("اضغط رجوع مرة أخرى للخروج");
+      });
+    })();
 
     window.addEventListener("scroll", () => {
       $("backToTop").classList.toggle("visible", window.scrollY > 280);
