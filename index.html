@@ -2008,6 +2008,13 @@
     .live-note { margin: 0; font-size: 13px; color: var(--text-muted); }
     .live-btn { display: block; width: 100%; max-width: 420px; box-sizing: border-box; padding: 15px 16px; border-radius: 16px; background: linear-gradient(135deg, #f5b800, #ffd34d); color: #0b2a6f; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 6px 18px rgba(245,184,0,.4); }
     .live-btn:active { transform: scale(.98); }
+    .num-label { color: var(--text-muted, #667); font-weight: 600; font-size: 12px; margin-inline-start: 6px; }
+    .svc-text { margin: 10px 2px 0; font-size: 14.5px; line-height: 1.8; color: var(--text-main); }
+    .svc-gallery { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+    .svc-gallery img { height: 200px; width: auto; border-radius: 12px; flex: 0 0 auto; scroll-snap-align: start; cursor: zoom-in; }
+    .img-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .img-zoom img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+    .img-zoom button { position: absolute; top: 14px; left: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; font-size: 18px; }
     .ios-arrow { text-align: center; font-size: 34px; animation: iosBounce 1s infinite; }
     @keyframes iosBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
     .notif-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--text-main); }
@@ -2670,6 +2677,7 @@
       ["البنوك", "🏦"],
       ["شركات سفر (أتوبيسات وطيران)", "✈️"],
       ["المصالح الحكومية والإدارية", "🏛️"],
+      ["وظائف حكومية", "💼"],
       ["التموين وحماية المستهلك", "🛒"],
       ["مكاتب البريد", "📮"],
       ["الكهرباء والمياه والاتصالات", "💡"],
@@ -2786,6 +2794,10 @@
       ["مخبوزات وفطائر منزلية – توصيل دليفري", HOME_CAT, "01141020543", "ملوي", "توصيل دليفري", "مخبوزات وفطائر منزلية"],
       ["محلات طيور الهنا", HOME_CAT, "01094141741", "أمام الكوبري القبلي – ملوي", "يوجد توصيل دليفري", "محلات طيور"],
       ["معرض الجوهري للأثاث المنزلي", HOME_CAT, "01068252521", "ميدان الثانوية بنات – ملوي", "أثاث منزلي", "أثاث منزلي"],
+      ["معرض كلاسيك للديكور", HOME_CAT, "01098991494", "البنفسج خدمات – أمام جني لايت – التجمع", "أبواب WPC", "أبواب مصفحة وديكور", { label: "أ/ عبدالعزيز",
+        texts: ["15 سنة خبرة في التجمع.. يعني جودة تشطيب وتركيب محترف تقدر تعتمد عليه 🚪✨", "باب بيتك هو عنوان شياكته.. اختار أبواب WPC المتينة بأحدث التصميمات من كلاسيك للديكور 🤎", "خامة تعيش وشكل يشرّف.. أبواب WPC بتركيب محترف وضمان خبرة 15 سنة في التجمع 🔑"],
+        gallery: ["img/classic-1.jpg", "img/classic-2.jpg", "img/classic-3.jpg", "img/classic-4.jpg", "img/classic-5.jpg"] }],
+      ["معرض كلاسيك للديكور", HOME_CAT, "01022748221", "البنفسج خدمات – أمام جني لايت – التجمع", "أبواب WPC", "أبواب مصفحة وديكور", { label: "مبيعات" }],
       ["الصفوة كلين", HOME_CAT, "01000124323", "شارع محمود خليفة بجوار الاستراحة – ملوي", "مغسلة ملاس وسجاد", "مغسلة ملاس وسجاد"],
       ["المهاجر ترافيل للسياحة", "شركات سفر (أتوبيسات وطيران)", "01020032283", "شارع الجلاء بجوار فرع فودافون", "سفر وسياحة"]
     ].forEach((r) => data.push(r));
@@ -3324,7 +3336,7 @@
       "مدارس حكومية وخاصة وأزهر": [["مدينة ملوي", "🏙️"], ["قرى ملوي", "🏘️"]],
       "جامعات ومعاهد المنيا": [["جامعة المنيا", "🏛️"], ["جامعة المنيا الأهلية", "🎓"], ["جامعة دراية", "📘"], ["جامعة اللوتس", "🪷"], ["معاهد خاصة", "🏫"]]
     };
-    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"], ["مغسلة ملاس وسجاد", "🧺"], ["أثاث منزلي", "🛏️"]];
+    SUBGROUPS["احتياجات منزلية ومطاعم ومحلات"] = [["مطاعم ملوي", "🍽️"], ["سجاد ومفروشات", "🛋️"], ["مخبوزات وفطائر منزلية", "🥧"], ["محلات طيور", "🐦"], ["مغسلة ملاس وسجاد", "🧺"], ["أثاث منزلي", "🛏️"], ["أبواب مصفحة وديكور", "🚪"]];
     const RESTO_TYPES = [["الكل", "🍽️"], ["مشويات وأكلات شرقية", "🍖"], ["فراخ ووجبات سريعة", "🍗"], ["كبدة", "🥩"], ["بيتزا وفطائر", "🍕"], ["كشري وأكلات شعبية", "🍲"], ["أسماك ومأكولات بحرية", "🐟"], ["كافيهات ومشروبات", "☕"]];
     SUBGROUPS["أطباء وعيادات ومستشفيات ومعامل تحاليل وأشعة"] = [["صيدليات", "💊"], ["أطباء وعيادات", "🩺"], ["مستشفيات", "🏥"], ["معامل تحاليل", "🧪"], ["أشعة", "🩻"]];
     /* أقسام مدمجة: كل تبويب يفتح عرضاً مستقلاً */
@@ -4585,21 +4597,24 @@
       filtered.forEach((item) => {
         const key = [item[1], item[5] || "", baseName(item[0]), item[3]].join("|");
         let g = gIndex.get(key);
-        if (!g) { g = { name: baseName(item[0]), cat: item[1], area: item[3], tag: item[4], phones: [], email: "", note: "" }; gIndex.set(key, g); groups.push(g); }
+        if (!g) { g = { name: baseName(item[0]), cat: item[1], area: item[3], tag: item[4], phones: [], email: "", note: "", labels: {}, texts: [], gallery: [] }; gIndex.set(key, g); groups.push(g); }
         const ph = String(item[2] || "").trim();
         if (ph && !g.phones.includes(ph)) g.phones.push(ph);
         const ex = item[6];
         if (ex && ex.email && !g.email) g.email = String(ex.email);
         if (ex && ex.note && !g.note) g.note = String(ex.note);
+        if (ex && ex.label && ph) g.labels[ph] = ex.label;
+        if (ex && ex.texts && !g.texts.length) g.texts = ex.texts;
+        if (ex && ex.gallery && !g.gallery.length) g.gallery = ex.gallery;
       });
 
       listEl.innerHTML = tabsHTML + groups.map((g) => {
-        const { name, cat, area, tag, email, note, phones } = g;
+        const { name, cat, area, tag, email, note, phones, labels, texts, gallery } = g;
         const first = phones[0] || "";
         const rows = phones.map((ph) => {
           const wa = getEgyptianMobile(ph);
           return `<div class="num-row">
-            <span class="num-text" dir="ltr">${escapeHTML(ph)}</span>
+            <span class="num-text" dir="ltr">${escapeHTML(ph)}${labels[ph] ? ` <small class="num-label" dir="rtl">${escapeHTML(labels[ph])}</small>` : ""}</span>
             <span class="num-acts">
               <a href="tel:${escapeHTML(ph)}" class="ico-btn ico-call" aria-label="اتصال ${escapeHTML(ph)}">📞</a>
               ${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer" class="ico-btn ico-wa" aria-label="واتساب ${escapeHTML(ph)}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#25D366" d="M12.04 2a9.9 9.9 0 0 0-8.47 15.04L2 22l5.1-1.34A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.13 15.07l-.3-.18-3.02.8.8-2.95-.2-.31A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.27s.97 2.64 1.11 2.82c.14.18 1.9 3.02 4.7 4.11 2.32.91 2.8.73 3.3.68.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.19.16-1.3-.07-.12-.25-.18-.52-.32-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.07-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.2-1.35-.81-.72-1.36-1.62-1.52-1.89-.16-.27-.02-.42.12-.55.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.5-.84-2.05-.22-.53-.45-.46-.61-.47h-.52z"/></svg></a>` : ""}
@@ -4616,11 +4631,22 @@
             <div class="service-meta">📍 ${escapeHTML(area)}</div>
             ${note ? `<div class="service-note">${escapeHTML(note)}</div>` : ""}
             ${rows}
+            ${texts.map((t) => `<p class="svc-text">${escapeHTML(t)}</p>`).join("")}
+            ${gallery.length ? `<div class="svc-gallery">${gallery.map((src) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(name)}" loading="lazy" data-zoom="${escapeHTML(src)}">`).join("")}</div>` : ""}
             ${email ? `<div class="num-row"><span class="num-text">${escapeHTML(email)}</span><span class="num-acts"><a href="mailto:${escapeHTML(email)}" class="ico-btn ico-call" aria-label="مراسلة">✉️</a><button type="button" class="ico-btn ico-copy" data-copy-phone="${escapeHTML(email)}" data-copy-name="${escapeHTML(name)}">📋</button></span></div>` : ""}
           </article>
         `;
       }).join("");
 
+      listEl.querySelectorAll("[data-zoom]").forEach((im) => {
+        im.addEventListener("click", () => {
+          const ov = document.createElement("div");
+          ov.className = "img-zoom";
+          ov.innerHTML = `<img src="${im.dataset.zoom}" alt=""><button type="button" aria-label="إغلاق">✕</button>`;
+          ov.addEventListener("click", () => ov.remove());
+          document.body.appendChild(ov);
+        });
+      });
       listEl.querySelectorAll("[data-copy-phone]").forEach((btn) => {
         btn.addEventListener("click", () => {
           copyPhoneNumber(btn.dataset.copyPhone, btn.dataset.copyName);
@@ -5856,6 +5882,20 @@
             <h3 class="live-title">مباريات beIN Sports بث مباشر</h3>
             <p class="live-note">الرابط يفتح موقعاً خارجياً لعرض المباريات، وقد تظهر فيه إعلانات.</p>
             <a class="live-btn" href="https://elkoranews.com/" target="_blank" rel="noopener noreferrer">⚽ اضغط هنا لمشاهدة المباريات مباشر</a>
+          </div>`;
+        return;
+      }
+      if (view === "وظائف حكومية") {
+        $("liveSection").classList.add("active");
+        $("heading").textContent = "وظائف حكومية";
+        $("count").textContent = "وظائف";
+        $("search").placeholder = "";
+        $("liveSection").innerHTML = `
+          <div class="live-box">
+            <div class="live-icon" aria-hidden="true">💼</div>
+            <h3 class="live-title">التقديم على الوظائف الحكومية</h3>
+            <p class="live-note">الرابط يفتح موقع الجهاز المركزي للتنظيم والإدارة (بوابة الوظائف الحكومية).</p>
+            <a class="live-btn" href="https://jobs.caoa.gov.eg/Jobs/SearchJobs.aspx?WorkType=1" target="_blank" rel="noopener noreferrer">💼 للتقديم على الوظائف الحكومية اضغط هنا</a>
           </div>`;
         return;
       }
