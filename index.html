@@ -3480,6 +3480,7 @@
           window.__homeScroll = window.scrollY;
           try { history.pushState({ mw: "cat" }, ""); } catch (_) {}
           render();
+          window.scrollTo(0, 0);
           if (quranReadingActive()) scrollToReader(true);
         });
       });
@@ -5807,6 +5808,9 @@
       if (categoriesNav) {
         categoriesNav.style.display = isInsideCategory ? "none" : "block";
       }
+      ["installBox", "prayerTimesBar", "eventsBox", "notifBox"].forEach((id) => {
+        const el = $(id); if (el) el.style.display = isInsideCategory ? "none" : "";
+      });
       if (activeCard) {
         activeCard.style.display = isInsideCategory ? "block" : "none";
       }
