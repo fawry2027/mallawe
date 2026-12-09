@@ -6162,6 +6162,21 @@
         try { history.pushState({ mw: "home" }, ""); } catch (_) {}
         showToast("اضغط رجوع مرة أخرى للخروج");
       });
+      /* داخل تطبيق الأندرويد (Capacitor): نتحكم في زر الرجوع مباشرة بدل الاعتماد على تاريخ المتصفح */
+      try {
+        const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (CapApp && CapApp.addListener) {
+          let nArmed = false, nT = null;
+          CapApp.addListener("backButton", () => {
+            const mfc = $("mfClose");
+            if (quranFull && mfc) { mfc.click(); return; }
+            if (activeCategory) { leaveCategory(true); return; }
+            if (nArmed) { clearTimeout(nT); CapApp.exitApp(); return; }
+            nArmed = true; clearTimeout(nT); nT = setTimeout(() => { nArmed = false; }, 2200);
+            showToast("اضغط رجوع مرة أخرى للخروج");
+          });
+        }
+      } catch (_) {}
     })();
 
     window.addEventListener("scroll", () => {
