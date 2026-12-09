@@ -1123,6 +1123,13 @@
     .mf-markpop-t { font-weight: 800; font-size: 16px; color: var(--text-main); }
     .mf-markpop-d { margin: 6px 0 10px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
     .mf-markpop-a { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .mf-fontbtn { width: 34px !important; padding: 0 !important; font-weight: 800; font-size: 13px !important; }
+    .mf-top { flex-wrap: nowrap !important; gap: 4px !important; }
+    .mf-top .mf-ibtn { padding: 0 5px !important; font-size: 11px !important; height: 38px !important; flex: 0 1 auto; min-width: 0; }
+    .mf-top .mf-fontbtn { padding: 0 !important; font-size: 13px !important; }
+    .mf-top #mfClose { font-size: 12px !important; padding: 0 8px !important; }
+    .mf-surah-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .mf-surah-grid .reader-btn { padding: 8px 6px; font-size: 13px; text-align: right; }
     .mf-full-btn { width: auto !important; padding: 0 14px; font-size: 14px !important; font-weight: 800; white-space: nowrap; }
     .quran-section:not(.mf-full) .mf-wrap { padding: 0; }
     .quran-section:not(.mf-full) .mf-frame { flex: none; }
@@ -5256,21 +5263,17 @@
           <div class="mf-top">
             <button type="button" class="mf-ibtn" id="mfClose" aria-label="رجوع وتصغير المصحف" style="display:none">رجوع</button>
             <button type="button" class="mf-ibtn mf-full-btn" id="pgMarkInfo" aria-label="بيانات العلامة">🔖 بيانات العلامة</button>
-            <button type="button" class="mf-ibtn mf-full-btn" id="mfTools" aria-label="تحميل وإعدادات المصحف">⚙️ تحميل وإعدادات</button>
+            <button type="button" class="mf-ibtn mf-full-btn" id="mfTools" aria-label="تحميل واستماع صوتي">🎧 تحميل واستماع صوتي</button>
+            <button type="button" class="mf-ibtn mf-full-btn" id="mfIndexBtn" aria-label="فهرس السور">📖 فهرس السور</button>
+            <button type="button" class="mf-ibtn mf-fontbtn" id="pgFontDec" aria-label="تصغير الخط">أ−</button>
+            <button type="button" class="mf-ibtn mf-fontbtn" id="pgFontInc" aria-label="تكبير الخط">أ+</button>
           </div>
           <div id="mfMarkPop" class="mf-markpop" style="display:none"></div>
           <div id="mfDrawer" class="mf-drawer" style="display:none">
             <div id="pgAudioPanel"></div>
-            <div class="font-controls" style="display:flex;gap:8px;margin:8px 0">
-              <button type="button" class="reader-btn" id="pgFontDec" aria-label="تصغير خط القراءة" style="flex:1">تصغير خط القراءة</button>
-              <button type="button" class="reader-btn" id="pgFontInc" aria-label="تكبير خط القراءة" style="flex:1">تكبير خط القراءة</button>
-            </div>
-            <div class="audio-bar" style="gap:8px">
-              <select id="pgSurah" class="reciter-select" aria-label="الانتقال إلى سورة" style="flex:1 1 100%">
-                <option value="">📖 اذهب إلى سورة...</option>
-                ${surahsMeta.map((m) => `<option value="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</option>`).join("")}
-              </select>
-            </div>
+          </div>
+          <div id="mfSurahPop" class="mf-drawer" style="display:none">
+            <div class="mf-surah-grid">${surahsMeta.map((m) => `<button type="button" class="reader-btn" data-sn="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</button>`).join("")}</div>
           </div>
           <div class="mf-frame">
             <div class="mf-frame-head"><span class="mf-orn" aria-hidden="true">❁</span><span id="mfSurahName" class="mf-surah-name"></span><span class="mf-orn" aria-hidden="true">❁</span></div>
@@ -5292,15 +5295,19 @@
         const sel = window.getSelection && window.getSelection().toString(); if (sel) return;
         toggleFull();
       });
-      $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
+      $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; $("mfSurahPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
       $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
       $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); fitMushaf(); });
       $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(16, quranFontSize - 2); fitMushaf(); });
-      $("pgSurah").addEventListener("change", (e) => {
-        const sn = parseInt(e.target.value, 10); if (!sn) return;
-        $("mfDrawer").style.display = "none";
-        goQuranPage(SURAH_PAGES[sn - 1] || 1, true); e.target.value = "";
+      $("mfIndexBtn").addEventListener("click", () => {
+        $("mfMarkPop").style.display = "none"; $("mfDrawer").style.display = "none";
+        const pop = $("mfSurahPop"); pop.style.display = pop.style.display === "none" ? "" : "none";
+      });
+      $("mfSurahPop").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-sn]"); if (!b) return;
+        $("mfSurahPop").style.display = "none";
+        goQuranPage(SURAH_PAGES[parseInt(b.dataset.sn, 10) - 1] || 1, true);
       });
       const getMark = () => { try { return JSON.parse(localStorage.getItem("mallawi_quran_mark2") || "null"); } catch (_) { return null; } };
       const nameOfS = (sn) => { const m = surahsMeta.find((x) => x[0] === sn); return m ? m[1] : sn; };
@@ -5315,7 +5322,7 @@
         else { pop.innerHTML = `<div class="mf-markpop-t">🔖 بيانات العلامة</div><div class="mf-markpop-d">سورة ${escapeHTML(nameOfS(m.s))} • آية ${m.n} • صفحة ${m.p}</div><div class="mf-markpop-a"><button type="button" class="reader-btn primary" data-act="go">اذهب إلى العلامة</button><button type="button" class="reader-btn" data-act="del">حذف العلامة</button><button type="button" class="reader-btn" data-act="close">إغلاق</button></div>`; }
         pop.style.display = "";
       };
-      $("pgMarkInfo").addEventListener("click", () => { $("mfDrawer").style.display = "none"; const pop = $("mfMarkPop"); if (pop.style.display === "") pop.style.display = "none"; else showMarkPop(); });
+      $("pgMarkInfo").addEventListener("click", () => { $("mfDrawer").style.display = "none"; $("mfSurahPop").style.display = "none"; const pop = $("mfMarkPop"); if (pop.style.display === "") pop.style.display = "none"; else showMarkPop(); });
       $("mfMarkPop").addEventListener("click", (e) => {
         const act = e.target.closest("[data-act]"); if (!act) return;
         const m = getMark(), pop = $("mfMarkPop");
