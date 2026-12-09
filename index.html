@@ -2135,6 +2135,17 @@
     .ico-btn { width: 36px; height: 36px; border-radius: 10px; border: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; text-decoration: none; cursor: pointer; background: var(--bg-card); box-shadow: inset 0 0 0 1px var(--border-color); }
     .ico-btn:active { transform: scale(.92); }
     .train-inquiry { margin-top: 10px; }
+
+    /* مواقيت الصلاة مصغّرة */
+    .prayer-bar-card { padding: 8px 10px !important; margin-bottom: 12px !important; border-radius: 18px !important; }
+    .prayer-bar-top { margin-bottom: 8px !important; gap: 6px !important; }
+    .prayer-city-badge { font-size: 12px !important; padding: 2px 9px !important; }
+    .prayer-countdown-box { font-size: 12px !important; padding: 3px 9px !important; border-radius: 10px !important; gap: 5px !important; }
+    .prayer-countdown-timer { font-size: 13px !important; }
+    .prayer-times-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 5px !important; }
+    .prayer-slot { padding: 5px 2px !important; border-radius: 11px !important; gap: 0 !important; }
+    .prayer-slot-name { font-size: 10.5px !important; }
+    .prayer-slot-time { font-size: 11.5px !important; }
   </style>
 </head>
 <body>
@@ -2176,8 +2187,6 @@
     </section>
 
     <section id="prayerTimesBar" class="prayer-bar-card" aria-label="مواقيت الصلاة في ملوي"></section>
-    <section id="eventsBox" class="notif-box" aria-label="تذكيراتي"></section>
-    <section id="notifBox" class="notif-box" aria-label="تنبيهات الأذان والأذكار"></section>
 
     <nav id="categoriesNav" aria-label="أقسام الخدمات">
       <div id="categories" class="categories-grid"></div>
@@ -2190,6 +2199,9 @@
         </div>
       </div>
     </nav>
+
+    <section id="eventsBox" class="notif-box" aria-label="تذكيراتي"></section>
+    <section id="notifBox" class="notif-box" aria-label="تنبيهات الأذان والأذكار"></section>
 
     <section class="active-category-card" aria-label="القسم المفتوح والبحث">
       <div class="active-cat-header">
