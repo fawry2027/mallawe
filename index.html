@@ -6020,6 +6020,23 @@
       $("installModalIntro").textContent = ios
         ? "آبل بتسمح بالتثبيت بخطوتين بس (من Safari):"
         : "لو نافذة التثبيت ماظهرتش تلقائياً، اتبع الخطوات دي من متصفح Chrome:";
+      const inApp = ios && /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Messenger|TikTok|Snapchat|Line\/|MicroMessenger|Twitter/i.test(navigator.userAgent);
+      if (inApp) {
+        $("installModalTitle").textContent = "افتح الدليل في Safari أولاً";
+        $("installModalIntro").textContent = "آيفون مابيسمحش بالتثبيت من داخل المتصفح الداخلي لفيسبوك أو واتساب. اتبع الخطوات:";
+        $("installModalSteps").innerHTML = [
+          "اضغط زر <b>الأزرار الثلاثة ⋯</b> أو <b>المشاركة</b> في أعلى أو أسفل الشاشة.",
+          "اختار <b>«فتح في Safari»</b> (Open in Safari).",
+          "في Safari اضغط زر المشاركة <b>⬆️</b> ثم <b>«إضافة إلى الشاشة الرئيسية»</b>."
+        ].map((t) => `<li>${t}</li>`).join("") +
+          '<button type="button" id="openSafariBtn" class="install-os-btn" style="margin-top:12px;width:100%">🧭 جرّب فتحه في Safari</button>' +
+          '<button type="button" id="copyLinkBtn" class="install-os-btn" style="margin-top:8px;width:100%">📋 انسخ الرابط والصقه في Safari</button>';
+        const url = location.origin + location.pathname;
+        $("openSafariBtn").addEventListener("click", () => { try { window.location.href = "x-safari-" + url; } catch (_) {} });
+        $("copyLinkBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(url); showToast("تم نسخ الرابط، افتح Safari والصقه"); } catch (_) { showToast(url); } });
+        $("installModal").classList.add("open");
+        return;
+      }
       const steps = ios
         ? [
             "اضغط زر المشاركة <b>⬆️</b> اللي أسفل الشاشة.",
