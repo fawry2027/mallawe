@@ -1138,7 +1138,7 @@
     .mf-full-btn { width: auto !important; padding: 0 14px; font-size: 14px !important; font-weight: 800; white-space: nowrap; }
     .quran-section:not(.mf-full) .mf-wrap { padding: 0; }
     .quran-section:not(.mf-full) .mf-frame { flex: none; }
-    .quran-section:not(.mf-full) .mpage.mf-text { flex: none; overflow: visible; min-height: calc(100vh - 160px); min-height: calc(100dvh - 160px); line-height: 2.2; }
+    .quran-section:not(.mf-full) .mpage.mf-text { flex: none; overflow: visible; min-height: calc(100vh - 105px); min-height: calc(100dvh - 105px); line-height: 2.2; }
     .quran-section:not(.mf-full) .mf-drawer { position: static; max-height: none; box-shadow: none; }
     .mf-ibtn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); font-size: 18px; cursor: pointer; }
     .mf-page-label { font-weight: 800; color: var(--text-muted); font-size: 14px; }
@@ -5290,13 +5290,8 @@
           <div class="mf-frame">
             <div id="mpage" class="ayahs-flow mpage mf-text"></div>
           </div>
-          <div id="mfHint" class="reciter-prompt" style="text-align:center;color:var(--text-muted);font-weight:600;font-size:12.5px">👆 اضغط على صفحة المصحف لتكبيرها</div>
+          <div id="mfHint" class="reciter-prompt" style="text-align:center;color:var(--text-muted);font-weight:600;font-size:12.5px">👆 اضغط على الصفحة لتكبيرها • ↔ اسحب يميناً أو يساراً لتقليب الصفحات</div>
           <div id="mfMarkHint" class="mf-markhint">🔖 لحفظ العلامة اضغط على رقم الآية ﴿١﴾</div>
-          <div class="mf-foot">
-            <button type="button" class="reader-btn" id="pgPrev">→</button>
-            <span class="mpage-num" id="pgNumLabel"></span>
-            <button type="button" class="reader-btn" id="pgNext">←</button>
-          </div>
         </div>`;
       const paintFullBtn = () => { const b = $("mfClose"); b.style.display = quranFull ? "" : "none"; b.innerHTML = "رجوع"; b.setAttribute("aria-label", "رجوع وتصغير المصحف"); const h = $("mfHint"); if (h) h.style.display = quranFull ? "none" : ""; const mh = $("mfMarkHint"); if (mh) mh.style.display = quranFull ? "none" : ""; };
       const toggleFull = () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); };
@@ -5308,8 +5303,6 @@
         toggleFull();
       });
       $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; $("mfSurahPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
-      $("pgPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
-      $("pgNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); fitMushaf(); });
       $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(16, quranFontSize - 2); fitMushaf(); });
       $("mfIndexBtn").addEventListener("click", () => {
@@ -5368,9 +5361,6 @@
       setLastQuranPage(n);
       $("count").textContent = `صفحة ${n} من 604`;
       $("search").placeholder = "";
-      $("pgPrev").disabled = n <= 1;
-      $("pgNext").disabled = n >= 604;
-      $("pgNumLabel").textContent = n;
       const mp = $("mpage");
       mp.style.opacity = mp.innerHTML ? "0.55" : "1";
       try {
