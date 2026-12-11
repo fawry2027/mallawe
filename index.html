@@ -3517,7 +3517,9 @@
           try { history.pushState({ mw: "cat" }, ""); } catch (_) {}
           render();
           window.scrollTo(0, 0);
-          if (quranReadingActive()) scrollToReader(true);
+          window.__noAutoScroll = true;
+          const clr = () => { window.__noAutoScroll = false; document.removeEventListener("click", clr, true); };
+          setTimeout(() => document.addEventListener("click", clr, true), 0);
         });
       });
     }
@@ -5211,6 +5213,7 @@
     }
     /* يمرّر الصفحة إلى بداية نص الصفحة الحالية (وليس إلى أعلى الموقع) */
     function scrollToReader(force) {
+      if (!force && window.__noAutoScroll) return;
       setTimeout(() => {
         const el = $("mpage") || document.querySelector(".active-category-card");
         if (!el) return;
@@ -6023,13 +6026,13 @@
       const inApp = ios && /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Messenger|TikTok|Snapchat|Line\/|MicroMessenger|Twitter/i.test(navigator.userAgent);
       if (inApp) {
         $("installModalTitle").textContent = "افتح الدليل في Safari أولاً";
-        $("installModalIntro").textContent = "آيفون مابيسمحش بالتثبيت من داخل المتصفح الداخلي لفيسبوك أو واتساب. اتبع الخطوات:";
+        $("installModalIntro").textContent = "التثبيت بيتم من Safari بس:";
         $("installModalSteps").innerHTML = [
-          "اضغط زر <b>الأزرار الثلاثة ⋯</b> أو <b>المشاركة</b> في أعلى أو أسفل الشاشة.",
-          "اختار <b>«فتح في Safari»</b> (Open in Safari).",
-          "في Safari اضغط زر المشاركة <b>⬆️</b> ثم <b>«إضافة إلى الشاشة الرئيسية»</b>."
+          "افتح في <b>Safari</b>",
+          "اختار <b>Share</b> (المشاركة ⬆️)",
+          "<b>إضافة إلى الشاشة الرئيسية</b>"
         ].map((t) => `<li>${t}</li>`).join("") +
-          '<button type="button" id="openSafariBtn" class="install-os-btn" style="margin-top:12px;width:100%">🧭 جرّب فتحه في Safari</button>' +
+          '<button type="button" id="openSafariBtn" class="install-os-btn" style="margin-top:12px;width:100%">🧭 اضغط لفتحه في Safari</button>' +
           '<button type="button" id="copyLinkBtn" class="install-os-btn" style="margin-top:8px;width:100%">📋 انسخ الرابط والصقه في Safari</button>';
         const url = location.origin + location.pathname;
         $("openSafariBtn").addEventListener("click", () => { try { window.location.href = "x-safari-" + url; } catch (_) {} });
