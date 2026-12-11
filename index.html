@@ -74,7 +74,7 @@
   <meta name="twitter:image" content="https://fawry2027.github.io/mallawe/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@500;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* متغيرات الألوان والسمات للوضع النهاري والليلي */
     :root {
@@ -1116,6 +1116,11 @@
     .reciter-prompt { flex: 1 1 100%; font-weight: 800; font-size: 14px; color: var(--accent); margin-bottom: -2px; }
     .mf-top { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
     .mf-top .mf-ibtn { height: 40px; padding: 0 9px !important; font-size: 12.5px !important; }
+    .mpage.mp-bold { font-family: 'Scheherazade New', 'Amiri Quran', 'Cairo', serif; font-weight: 700; -webkit-text-stroke: .2px currentColor; line-height: 2.15; }
+    .mpage.mp-bold .ayah-end { -webkit-text-stroke: 0; font-weight: 400; }
+    .mpage.mp-bold .bismillah, .mpage.mp-bold .surah-header-box { font-weight: 700; }
+    #pgBoldBtn.on { background: #f5b800 !important; color: #0b2a6f !important; border-color: #f5b800 !important; }
+    .mf-markhint { text-align: center; font-weight: 700; font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
     .ayah-tap { cursor: pointer; border-radius: 8px; padding: 0 2px; }
     .ayah-tap-marked { background: #f5b800; color: #0b2a6f; box-shadow: 0 0 0 2px #f5b800; }
     .mf-markpop { position: absolute; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 6; background: var(--bg-card); border: 2px solid #d9b45a; border-radius: 16px; padding: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.28); text-align: center; }
@@ -5252,9 +5257,12 @@
       $("downloadSurahBtn").addEventListener("click", () => downloadSurahMp3(url, `سورة ${meta[1]} - ${reciters[selectedReciterIdx].name}.mp3`));
       setupOfflineSurah(url, sn);
     }
+    function quranBold() { return true; }
     function fitMushaf() {
       const mp = $("mpage"); if (!mp) return;
-      let size = quranFontSize;
+      const bold = quranBold();
+      mp.classList.toggle("mp-bold", bold);
+      let size = Math.round(quranFontSize * (bold ? 1.12 : 1));
       mp.style.fontSize = size + "px";
       if (!quranFull) return;
       while (size > 13 && mp.scrollHeight > mp.clientHeight + 1) { size -= 1; mp.style.fontSize = size + "px"; }
@@ -5283,13 +5291,14 @@
             <div id="mpage" class="ayahs-flow mpage mf-text"></div>
           </div>
           <div id="mfHint" class="reciter-prompt" style="text-align:center;color:var(--text-muted);font-weight:600;font-size:12.5px">👆 اضغط على صفحة المصحف لتكبيرها</div>
+          <div id="mfMarkHint" class="mf-markhint">🔖 لحفظ العلامة اضغط على رقم الآية ﴿١﴾</div>
           <div class="mf-foot">
             <button type="button" class="reader-btn" id="pgPrev">→ السابقة</button>
             <span class="mpage-num" id="pgNumLabel"></span>
             <button type="button" class="reader-btn" id="pgNext">التالية ←</button>
           </div>
         </div>`;
-      const paintFullBtn = () => { const b = $("mfClose"); b.style.display = quranFull ? "" : "none"; b.innerHTML = "رجوع"; b.setAttribute("aria-label", "رجوع وتصغير المصحف"); const h = $("mfHint"); if (h) h.style.display = quranFull ? "none" : ""; };
+      const paintFullBtn = () => { const b = $("mfClose"); b.style.display = quranFull ? "" : "none"; b.innerHTML = "رجوع"; b.setAttribute("aria-label", "رجوع وتصغير المصحف"); const h = $("mfHint"); if (h) h.style.display = quranFull ? "none" : ""; const mh = $("mfMarkHint"); if (mh) mh.style.display = quranFull ? "none" : ""; };
       const toggleFull = () => { quranFull = !quranFull; $("quranSection").classList.toggle("mf-full", quranFull); document.body.style.overflow = quranFull ? "hidden" : ""; paintFullBtn(); fitMushaf(); if (!quranFull) scrollToReader(true); };
       paintFullBtn();
       $("mfClose").addEventListener("click", toggleFull);
