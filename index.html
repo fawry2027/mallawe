@@ -168,6 +168,22 @@
     }
 
     /* الهيدر الرئيسي مع مراعاة النوتش والجزيرة الديناميكية في آيفون */
+
+    /* ===== زينة رمضان (للإيقاف: RAMADAN_THEME = false في أول الصفحة) ===== */
+    .ramadan-deco, .ramadan-garland { display: none; }
+    html.ramadan .site-header { position: sticky; overflow: visible; }
+    html.ramadan .ramadan-deco { display: block; position: absolute; top: 0; left: 70px; width: 100px; height: 100%; pointer-events: none; z-index: 1; }
+    html.ramadan .header-inner { position: relative; z-index: 2; }
+    html.ramadan .ramadan-garland { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 20px; pointer-events: none; z-index: 49; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22192%22%20height%3D%2220%22%20viewBox%3D%220%200%20192%2020%22%3E%3Cpath%20d%3D%22M0%202%20Q24%2012%2048%202%22%20fill%3D%22none%22%20stroke%3D%22%23f5b800%22%20stroke-width%3D%221.4%22%2F%3E%3Cpolygon%20points%3D%2217%2C7%2031%2C7%2024%2C19%22%20fill%3D%22%23f5b800%22%2F%3E%3Cpath%20d%3D%22M48%202%20Q72%2012%2096%202%22%20fill%3D%22none%22%20stroke%3D%22%23f5b800%22%20stroke-width%3D%221.4%22%2F%3E%3Cpolygon%20points%3D%2265%2C7%2079%2C7%2072%2C19%22%20fill%3D%22%23ef4444%22%2F%3E%3Cpath%20d%3D%22M96%202%20Q120%2012%20144%202%22%20fill%3D%22none%22%20stroke%3D%22%23f5b800%22%20stroke-width%3D%221.4%22%2F%3E%3Cpolygon%20points%3D%22113%2C7%20127%2C7%20120%2C19%22%20fill%3D%22%2322c55e%22%2F%3E%3Cpath%20d%3D%22M144%202%20Q168%2012%20192%202%22%20fill%3D%22none%22%20stroke%3D%22%23f5b800%22%20stroke-width%3D%221.4%22%2F%3E%3Cpolygon%20points%3D%22161%2C7%20175%2C7%20168%2C19%22%20fill%3D%22%2338bdf8%22%2F%3E%3C%2Fsvg%3E") repeat-x 0 0 / 192px 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+    .ramadan-deco svg { position: absolute; overflow: visible; }
+    .rd-lantern { transform-origin: 50% 0; animation: rdSway 4.2s ease-in-out infinite; }
+    .rd-lantern.b { animation-duration: 5.1s; animation-delay: -1.7s; }
+    .rd-star { animation: rdTwinkle 2.6s ease-in-out infinite; }
+    .rd-star.b { animation-delay: -1.1s; }
+    .rd-greet { position: absolute; left: 36px; bottom: 4px; font-size: 11px; font-weight: 800; color: #ffd75e; text-shadow: 0 1px 2px rgba(0,0,0,.45); white-space: nowrap; letter-spacing: .2px; }
+    @keyframes rdSway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes rdTwinkle { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .rd-lantern, .rd-star { animation: none; } }
     .site-header {
       background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent-light) 100%);
       color: #ffffff;
@@ -2163,9 +2179,19 @@
     .prayer-slot-time { font-size: 11.5px !important; }
   </style>
 </head>
+<script>/* زينة رمضان: اجعلها false لإيقافها */ var RAMADAN_THEME = true; if (RAMADAN_THEME) document.documentElement.classList.add("ramadan");</script>
 <body>
   <!-- الهيدر العلوي -->
   <header class="site-header">
+      <div class="ramadan-deco" aria-hidden="true">
+        <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf4a"/><stop offset="1" stop-color="#e0890a"/></linearGradient></defs></svg>
+        <svg class="rd-lantern" style="left:6px;top:0" width="34" height="64" viewBox="0 0 40 74"><line x1="20" y1="0" x2="20" y2="8" stroke="#f5b800" stroke-width="1.4"/><circle cx="20" cy="11" r="3" fill="none" stroke="#f5b800" stroke-width="1.6"/><polygon points="10,26 20,15 30,26" fill="#f5b800" stroke="#c97f00" stroke-width=".8"/><rect x="10.5" y="26" width="19" height="3.2" rx="1" fill="#c97f00"/><path d="M12 29.2 C7.5 38 7.5 47 12 56 L28 56 C32.5 47 32.5 38 28 29.2 Z" fill="url(#rdg)" stroke="#c97f00" stroke-width=".9"/><ellipse cx="20" cy="42.5" rx="5.6" ry="11" fill="#fff4b8" opacity=".95"/><path d="M20 31 V54 M14.3 31.5 Q12.5 42 14.3 54 M25.7 31.5 Q27.5 42 25.7 54" fill="none" stroke="#c97f00" stroke-width=".8"/><rect x="10.5" y="56" width="19" height="3.2" rx="1" fill="#c97f00"/><path d="M20 59 V67" stroke="#f5b800" stroke-width="1.5"/><circle cx="20" cy="69.5" r="2.6" fill="#f5b800"/></svg>
+        <svg style="left:50px;top:8px" width="30" height="34" viewBox="0 0 40 44"><defs><mask id="rdm"><rect width="40" height="44" fill="#fff"/><circle cx="28" cy="18" r="14" fill="#000"/></mask></defs><circle cx="19" cy="23" r="16" fill="#ffd75e" mask="url(#rdm)"/></svg>
+        <svg class="rd-star" style="left:70px;top:12px" width="12" height="12" viewBox="0 0 10 10"><path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4z" fill="#fff4b8"/></svg>
+        <svg class="rd-star b" style="left:84px;top:34px" width="8" height="8" viewBox="0 0 10 10"><path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4z" fill="#fff4b8"/></svg>
+        <svg class="rd-star b" style="left:48px;top:46px" width="7" height="7" viewBox="0 0 10 10"><path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4z" fill="#fff4b8"/></svg>
+        <span class="rd-greet">رمضان كريم</span>
+      </div>
     <div class="container header-inner">
       <div class="brand">
         <img class="brand-logo" src="icon-192.png" alt="شعار دليل ملوي" width="52" height="52" />
@@ -2180,6 +2206,7 @@
         <span id="themeLabel">الوضع الليلي</span>
       </button>
     </div>
+    <div class="ramadan-garland" aria-hidden="true"></div>
   </header>
 
   <noscript>
@@ -2701,6 +2728,7 @@
       ["مطاعم", "🍽️"],
       ["كافيهات", "☕"],
       ["أثاث منزلي واحتياجات منزلية", "🛋️"],
+      ["معارض الأجهزة الكهربائية", "🔌"],
       ["قاعات أفراح ملوي", "💍"],
       ["المهن والصناعات", "🧰"],
       ["بث مباشر مباريات beIN Sports", "📺"],
@@ -2822,6 +2850,7 @@
     const PROF_CAT = "المهن والصناعات";
     const FURN_CAT = "أثاث منزلي واحتياجات منزلية";
     const HALL_CAT = "قاعات أفراح ملوي";
+    const APPL_CAT = "معارض الأجهزة الكهربائية";
     data.forEach((it) => { if (it[1] === "مطاعم ملوي") { it[1] = HOME_CAT; it[5] = "مطاعم ملوي"; } });
     data.forEach((it) => { if (it[1] === HOME_CAT && it[4] === "كافيهات ومشروبات") { it[1] = CAFE_CAT; it[5] = "كافيهات"; } });
     data.forEach((it) => {
@@ -2876,6 +2905,24 @@
       ["Zero Cafe", CAFE_CAT, "", "ملوي", "كافيهات ومشروبات", "كافيهات"],
       ["Cafe Woow", CAFE_CAT, "", "ملوي", "كافيهات ومشروبات", "كافيهات"],
       ["Master Cafe & PS", CAFE_CAT, "", "ملوي", "كافيهات ومشروبات", "كافيهات"],
+      ["المتحدة للأجهزة الكهربائية", APPL_CAT, "01061445600", "الثانوية بنات بجوار كشري حمادة", "أجهزة كهربائية"],
+      ["شركة حسونة", APPL_CAT, "0862633745", "شارع العرفاني أمام بنك مصر الإسلامي", "أجهزة كهربائية"],
+      ["معرض مكة للأجهزة الكهربائية", APPL_CAT, "01002303009", "شارع العرفاني بجوار صيدلية د. ولاء", "أجهزة كهربائية"],
+      ["معرض عماد التركي", APPL_CAT, "01223319260", "امتداد شارع العرفاني", "أجهزة كهربائية"],
+      ["شركة الهواري", APPL_CAT, "01226797902", "غرب جامع التوحيد", "أجهزة كهربائية"],
+      ["أولاد عزب للإلكترونيات والأجهزة الكهربائية", APPL_CAT, "01224076111", "ملوي – كود الموقع PRMW+XG3", "إلكترونيات وأجهزة كهربائية"],
+      ["بي تك B.TECH", APPL_CAT, "0223220621", "شارع العرفاني", "أجهزة كهربائية"],
+      ["معرض صلاح عبد الرازق", APPL_CAT, "01004008148", "شارع صلاح الدين بجوار كازيون", "أجهزة كهربائية"],
+      ["معرض النجار", APPL_CAT, "01021931596", "شارع الصاغة بجوار سوبر ماركت البربري", "أجهزة كهربائية"],
+      ["بركة للأدوات الكهربائية", APPL_CAT, "01019250667", "ملوي – كود الموقع PRQR+P9Q", "أدوات كهربائية"],
+      ["هيما للأدوات الكهربائية", APPL_CAT, "01012128039", "ملوي – كود الموقع PRMW+HMV", "أدوات كهربائية"],
+      ["أبو عمار لقطع غيار الأجهزة الكهربائية", APPL_CAT, "01007126006", "ملوي – كود الموقع PRJR+8MG", "قطع غيار أجهزة كهربائية"],
+      ["كارفور للأدوات الكهربائية", APPL_CAT, "01090552021", "شارع التوحيد", "أدوات كهربائية"],
+      ["المغربي للأدوات المنزلية والكهربائية", APPL_CAT, "01067720730", "شارع 26 يوليو بجوار صيدلية الأنوار", "أدوات منزلية وكهربائية"],
+      ["أمان ستور", APPL_CAT, "0238276000", "شارع أحمد عرابي", "أجهزة كهربائية"],
+      ["تيفالو للأدوات المنزلية", APPL_CAT, "01098086313", "ملوي", "أدوات منزلية"],
+      ["مملكتي للأدوات المنزلية", APPL_CAT, "01061661671", "ملوي", "أدوات منزلية"],
+      ["سنتر علي عبدالله فرحان", APPL_CAT, "01022159532", "ملوي – كود الموقع PRPV+9W7", "أجهزة كهربائية"],
       ["شركة التطوير", PROF_CAT, "01010430555", "ملوي – ديرمواس – أبوقرقاص", "جبسن بورد وكهرباء حديثة", "كهرباء منزلي", { label: "أ/ محمود حليم", note: "🏗️ لتركيب الجبسن بورد الحديث والكهرباء الحديثة" }],
       ["شركة التطوير", PROF_CAT, "01010430555", "ملوي – ديرمواس – أبوقرقاص", "جبسن بورد وكهرباء حديثة", "تشطيبات جبسن بورد", { label: "أ/ محمود حليم", note: "🏗️ لتركيب الجبسن بورد الحديث والكهرباء الحديثة" }],
       ["الشيف محمد أحمد", HOME_CAT, "01021147103", "ملوي – ديرمواس – أبوقرقاص", "أفراح ومناسبات وختمة", "شيف المناسبات", { note: "🍽️ للأفراح والمناسبات والختمة – ملوي والقرى المجاورة" }],
