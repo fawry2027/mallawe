@@ -5566,140 +5566,158 @@
       if (cached && btn.dataset.saved !== "1") { useBlob(cached); btn.dataset.saved = "1"; }
     }
 
-    /* ===== الرقية الشرعية (استماع وحفظ بدون إنترنت) ===== */
+    /* ===== الرقية الشرعية: زرار واحد (تحميل مرة واحدة ثم استماع بدون إنترنت) + تكرار + تشغيل في الخلفية ===== */
     const AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
     function gAyah(s, a) { let n = 0; for (let i = 0; i < s - 1; i++) n += AYAH_COUNTS[i]; return n + a; }
-    const RUQ_CACHE = "mallawi-ruqyah-audio-v1";
+    const RUQ_CACHE = "mallawi-ruqyah-v2", RUQ_PARTS = "mallawi-ruqyah-parts-v2", RUQ_FULL_KEY = "/__ruqyah_full.mp3", RUQ_LOOP_KEY = "mallawi_ruq_loop";
     const RUQ_BASE = "https://cdn.islamic.network/quran/audio/64/ar.alafasy/";
-    const RUQ_SECTIONS = [
-      { t: "سورة الفاتحة", ref: "الفاتحة ١–٧", s: 1, f: 1, to: 7 },
-      { t: "أول سورة البقرة", ref: "البقرة ١–٥", s: 2, f: 1, to: 5 },
-      { t: "آية الكرسي", ref: "البقرة ٢٥٥", s: 2, f: 255, to: 255 },
-      { t: "خواتيم سورة البقرة", ref: "البقرة ٢٨٥–٢٨٦", s: 2, f: 285, to: 286 },
-      { t: "آيات السحر (الأعراف)", ref: "الأعراف ١١٧–١٢٢", s: 7, f: 117, to: 122 },
-      { t: "آيات السحر (يونس)", ref: "يونس ٧٩–٨٢", s: 10, f: 79, to: 82 },
-      { t: "آيات السحر (طه)", ref: "طه ٦٥–٦٩", s: 20, f: 65, to: 69 },
-      { t: "أوائل سورة الصافات", ref: "الصافات ١–١٠", s: 37, f: 1, to: 10 },
-      { t: "خواتيم سورة الحشر", ref: "الحشر ٢١–٢٤", s: 59, f: 21, to: 24 },
-      { t: "سورة الكافرون", ref: "الكافرون ١–٦", s: 109, f: 1, to: 6 },
-      { t: "سورة الإخلاص", ref: "الإخلاص ١–٤", s: 112, f: 1, to: 4 },
-      { t: "سورة الفلق", ref: "الفلق ١–٥", s: 113, f: 1, to: 5 },
-      { t: "سورة الناس", ref: "الناس ١–٦", s: 114, f: 1, to: 6 }
-    ];
-    RUQ_SECTIONS.forEach((x) => { x.urls = []; for (let a = x.f; a <= x.to; a++) x.urls.push(RUQ_BASE + gAyah(x.s, a) + ".mp3"); });
-    let ruqAudio = null, ruqQueue = [], ruqPos = -1, ruqLoop = false, ruqBlobUrl = null, ruqCurSec = -1, ruqSavedCount = 0;
-    const RUQ_ALL_URLS = () => [].concat(...RUQ_SECTIONS.map((x) => x.urls));
-    async function ruqCachedBlob(url) {
-      try { if (!("caches" in window)) return null; const c = await caches.open(RUQ_CACHE); const r = await c.match(url); return r ? await r.blob() : null; } catch (_) { return null; }
+    const RUQ_RANGES = [[1,1,7],[2,1,5],[2,255,255],[2,285,286],[7,117,122],[10,79,82],[20,65,69],[37,1,10],[59,21,24],[109,1,6],[112,1,4],[113,1,5],[114,1,6]];
+    const RUQ_ALL_URLS = () => { const o = []; RUQ_RANGES.forEach(([s, f, t]) => { for (let a = f; a <= t; a++) o.push(RUQ_BASE + gAyah(s, a) + ".mp3"); }); return o; };
+    /* مصادر بديلة لو المصدر الأول فشل (CORS أو حجب): everyayah ثم روابط الـ API */
+    function ruqAltUrls(u) {
+      const n = parseInt(u.split("/").pop(), 10); let s = 1, a = n;
+      while (a > AYAH_COUNTS[s - 1]) { a -= AYAH_COUNTS[s - 1]; s++; }
+      const p3 = (x) => String(x).padStart(3, "0");
+      return ["https://everyayah.com/data/Alafasy_64kbps/" + p3(s) + p3(a) + ".mp3", "https://cdn.islamic.network/quran/audio/128/ar.alafasy/" + n + ".mp3"];
     }
-    async function ruqCountSaved() {
-      try { if (!("caches" in window)) return 0; const c = await caches.open(RUQ_CACHE); const ks = await c.keys(); const all = new Set(RUQ_ALL_URLS()); return ks.filter((k) => all.has(k.url)).length; } catch (_) { return 0; }
-    }
-    function ruqStatus(t) { const e = $("ruqStatus"); if (e) e.textContent = t; }
-    function ruqStop() {
-      if (ruqAudio) { try { ruqAudio.pause(); } catch (_) {} ruqAudio.onended = null; ruqAudio.onerror = null; ruqAudio.src = ""; }
-      if (ruqBlobUrl) { URL.revokeObjectURL(ruqBlobUrl); ruqBlobUrl = null; }
-      ruqQueue = []; ruqPos = -1; ruqCurSec = -1; ruqUpdateButtons(); ruqStatus("");
-    }
-    function ruqUpdateButtons() {
-      document.querySelectorAll("[data-ruq]").forEach((b) => {
-        const i = parseInt(b.dataset.ruq, 10);
-        b.textContent = (ruqCurSec === i && ruqAudio && !ruqAudio.paused ? "⏸️ " : "▶️ ") + RUQ_SECTIONS[i].t + "  —  " + RUQ_SECTIONS[i].ref;
-      });
-      const all = $("ruqPlayAll");
-      if (all) all.textContent = ruqCurSec === -2 && ruqAudio && !ruqAudio.paused ? "⏸️ إيقاف مؤقت" : "▶️ تشغيل الرقية كاملة";
-    }
-    async function ruqPlayCurrent() {
-      if (ruqPos < 0 || ruqPos >= ruqQueue.length) {
-        if (ruqLoop && ruqQueue.length) ruqPos = 0; else { ruqStop(); ruqStatus("انتهت ✅"); return; }
+    let ruqLastErr = "";
+    async function ruqFetchAyah(u) {
+      const tries = [u, ...ruqAltUrls(u)];
+      for (const t of tries) {
+        try { const r = await fetch(t, { mode: "cors" }); if (r.ok) return await r.blob(); ruqLastErr = "HTTP " + r.status; }
+        catch (e) { ruqLastErr = "شبكة/CORS"; }
       }
-      const q = ruqQueue[ruqPos];
-      if (ruqBlobUrl) { URL.revokeObjectURL(ruqBlobUrl); ruqBlobUrl = null; }
-      let src = q.url;
-      const blob = await ruqCachedBlob(q.url);
-      if (blob) { ruqBlobUrl = URL.createObjectURL(blob); src = ruqBlobUrl; }
-      if (!ruqAudio) ruqAudio = new Audio();
-      const my = ruqAudio;
-      my.onended = () => { ruqPos++; ruqPlayCurrent(); };
-      my.onerror = () => { if (!navigator.onLine && !blob) { ruqStatus("لا يوجد إنترنت — احفظ الرقية أولاً للاستماع بدونه"); } else { ruqStatus("تعذر تشغيل هذا المقطع، سيتم تخطيه..."); setTimeout(() => { ruqPos++; ruqPlayCurrent(); }, 800); } };
-      my.src = src;
-      try { await my.play(); } catch (_) {}
-      ruqCurSec = q.sec === undefined ? -2 : q.sec;
-      if (ruqQueue.__all) ruqCurSec = -2;
-      ruqStatus(`الآن: ${RUQ_SECTIONS[q.sec].t} (${q.k}/${RUQ_SECTIONS[q.sec].urls.length})${blob ? " • من الذاكرة" : ""}`);
-      ruqUpdateButtons();
-    }
-    function ruqBuild(secIdx) {
-      const out = [];
-      (secIdx === -1 ? RUQ_SECTIONS.map((_, i) => i) : [secIdx]).forEach((i) => RUQ_SECTIONS[i].urls.forEach((u, k) => out.push({ url: u, sec: i, k: k + 1 })));
-      return out;
-    }
-    function ruqToggle(secIdx) {
-      const isAll = secIdx === -1;
-      const cur = isAll ? -2 : secIdx;
-      if (ruqAudio && ruqCurSec === cur) {
-        if (!ruqAudio.paused) ruqAudio.pause(); else ruqAudio.play().catch(() => {});
-        ruqUpdateButtons(); return;
-      }
-      ruqStop();
-      ruqQueue = ruqBuild(secIdx); ruqQueue.__all = isAll; ruqPos = 0; ruqPlayCurrent();
-      ruqCurSec = cur;
-    }
-    async function ruqSaveAll() {
-      const btn = $("ruqSaveBtn"); if (!btn) return;
-      if (!("caches" in window)) { showToast("المتصفح لا يدعم الحفظ بدون إنترنت"); return; }
-      if (btn.dataset.saved === "1") {
-        if (!confirm("حذف الرقية المحفوظة من الذاكرة؟")) return;
-        try { await caches.delete(RUQ_CACHE); } catch (_) {}
-        btn.dataset.saved = ""; btn.textContent = "💾 حفظ الرقية كاملة للاستماع بدون إنترنت"; showToast("تم الحذف من الذاكرة"); return;
-      }
-      const urls = RUQ_ALL_URLS(); let done = 0, fail = 0;
-      btn.disabled = true;
       try {
-        const c = await caches.open(RUQ_CACHE);
-        for (const u of urls) {
-          btn.textContent = `⏳ جاري الحفظ ${done + fail + 1}/${urls.length}`;
-          try {
-            if (await c.match(u)) { done++; continue; }
-            const res = await fetch(u, { mode: "cors" });
-            if (!res.ok) throw new Error("bad");
-            const blob = await res.blob();
-            await c.put(u, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
-            done++;
-          } catch (_) { fail++; }
-        }
-      } catch (_) { fail = urls.length; }
-      btn.disabled = false;
-      if (fail === 0) { btn.dataset.saved = "1"; btn.textContent = "✅ محفوظة — تعمل بدون إنترنت (اضغط للحذف)"; showToast("تم الحفظ ✅ الرقية هتشتغل بدون إنترنت"); }
-      else { btn.textContent = `💾 أكمل الحفظ (تم ${done} من ${urls.length})`; showToast("تعذر حفظ بعض المقاطع، تأكد من الإنترنت واضغط تاني"); }
+        const n = parseInt(u.split("/").pop(), 10);
+        const j = await (await fetch("https://api.alquran.cloud/v1/ayah/" + n + "/ar.alafasy")).json();
+        const list = [j.data.audio].concat(j.data.audioSecondary || []).filter(Boolean);
+        for (const t of list) { try { const r = await fetch(t, { mode: "cors" }); if (r.ok) return await r.blob(); } catch (_) {} }
+      } catch (_) {}
+      throw new Error("bad");
     }
-    async function renderRuqyah() {
+    try { if ("caches" in window) caches.delete("mallawi-ruqyah-audio-v1"); } catch (_) {}
+    let ruqAudio = null, ruqBlobUrl = null, ruqBusy = false, ruqProgress = "";
+    function ruqRepeatOn() { try { return localStorage.getItem(RUQ_LOOP_KEY) === "1"; } catch (_) { return false; } }
+    function ruqStrip(u8) {
+      let a = 0, b = u8.length;
+      if (b > 10 && u8[0] === 0x49 && u8[1] === 0x44 && u8[2] === 0x33) { a = 10 + (((u8[6] & 0x7f) << 21) | ((u8[7] & 0x7f) << 14) | ((u8[8] & 0x7f) << 7) | (u8[9] & 0x7f)); if (u8[5] & 0x10) a += 10; }
+      if (b - a > 128 && u8[b - 128] === 0x54 && u8[b - 127] === 0x41 && u8[b - 126] === 0x47) b -= 128;
+      return u8.subarray(a, b);
+    }
+    async function ruqFullBlob() {
+      try { if (!("caches" in window)) return null; const c = await caches.open(RUQ_CACHE); const r = await c.match(RUQ_FULL_KEY); return r ? await r.blob() : null; } catch (_) { return null; }
+    }
+    async function ruqDownload() {
+      if (!("caches" in window)) throw new Error("nocache");
+      const urls = RUQ_ALL_URLS(), parts = await caches.open(RUQ_PARTS);
+      let done = 0;
+      const todo = [];
+      for (const u of urls) { if (await parts.match(u)) done++; else todo.push(u); }
+      const paint = () => { ruqProgress = `⏳ جاري التحميل ${done}/${urls.length}`; ruqPaint(); };
+      paint();
+      for (let attempt = 0; attempt < 2 && todo.length; attempt++) {
+        const queue = todo.splice(0, todo.length);
+        const workers = Array.from({ length: 4 }, async () => {
+          while (queue.length) {
+            const u = queue.shift();
+            try {
+              const blob = await ruqFetchAyah(u);
+              await parts.put(u, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
+              done++; paint();
+            } catch (_) { todo.push(u); }
+          }
+        });
+        await Promise.all(workers);
+      }
+      if (todo.length) throw new Error("incomplete");
+      ruqProgress = "جاري التجهيز…"; ruqPaint();
+      const chunks = [];
+      for (const u of urls) { const r = await parts.match(u); chunks.push(ruqStrip(new Uint8Array(await r.arrayBuffer()))); }
+      const full = new Blob(chunks, { type: "audio/mpeg" });
+      const c = await caches.open(RUQ_CACHE);
+      await c.put(RUQ_FULL_KEY, new Response(full, { headers: { "Content-Type": "audio/mpeg" } }));
+      try { await caches.delete(RUQ_PARTS); } catch (_) {}
+      ruqProgress = "";
+    }
+    function ruqSetupMediaSession() {
+      try {
+        if (!("mediaSession" in navigator)) return;
+        navigator.mediaSession.metadata = new MediaMetadata({ title: "الرقية الشرعية", artist: "الشيخ مشاري العفاسي", album: "دليل خدمات ملوي" });
+        navigator.mediaSession.setActionHandler("play", () => { if (ruqAudio) ruqAudio.play().catch(() => {}); });
+        navigator.mediaSession.setActionHandler("pause", () => { if (ruqAudio) ruqAudio.pause(); });
+        navigator.mediaSession.setActionHandler("stop", () => { if (ruqAudio) { ruqAudio.pause(); ruqAudio.currentTime = 0; } });
+      } catch (_) {}
+    }
+    async function ruqEnsureAudio() {
+      if (ruqAudio) return true;
+      const blob = await ruqFullBlob(); if (!blob) return false;
+      ruqBlobUrl = URL.createObjectURL(blob);
+      ruqAudio = new Audio(ruqBlobUrl);
+      ruqAudio.preload = "auto"; ruqAudio.loop = ruqRepeatOn();
+      ["play", "pause", "ended"].forEach((e) => ruqAudio.addEventListener(e, ruqPaint));
+      ruqSetupMediaSession();
+      return true;
+    }
+    async function ruqPaint() {
+      const btn = $("ruqMain"); if (!btn) return;
+      const rep = $("ruqRepeat"), del = $("ruqDel");
+      const saved = !!(await ruqFullBlob());
+      if (ruqBusy) { btn.textContent = ruqProgress || "⏳ جاري التحميل…"; btn.disabled = true; }
+      else {
+        btn.disabled = false;
+        btn.textContent = !saved ? "⬇️ تحميل واستماع بدون إنترنت" : (ruqAudio && !ruqAudio.paused ? "⏸️ إيقاف مؤقت" : "▶️ تشغيل الرقية");
+      }
+      if (rep) { const on = ruqRepeatOn(); rep.textContent = on ? "🔁 التكرار: يعمل" : "🔁 تكرار"; rep.style.background = on ? "var(--accent,#0f5a43)" : ""; rep.style.color = on ? "#fff" : ""; }
+      if (del) del.style.display = saved && !ruqBusy ? "" : "none";
+      const st = $("ruqStatus"); if (st && !ruqBusy) st.textContent = saved ? "محفوظة على جهازك — تعمل بدون إنترنت ✅" : "";
+    }
+    async function ruqMainClick() {
+      if (ruqBusy) return;
+      if (!(await ruqFullBlob())) {
+        ruqBusy = true; ruqPaint();
+        try { await ruqDownload(); }
+        catch (e) {
+          ruqBusy = false; ruqProgress = ""; ruqPaint();
+          showToast(e && e.message === "nocache" ? "المتصفح لا يدعم الحفظ بدون إنترنت" : "تعذر التحميل (" + (ruqLastErr || "؟") + ") — تأكد من الإنترنت واضغط تاني، اللي اتحمل مش هيتحمل من الأول");
+          return;
+        }
+        ruqBusy = false;
+      }
+      if (!(await ruqEnsureAudio())) { ruqPaint(); return; }
+      if (ruqAudio.paused) { try { await ruqAudio.play(); } catch (_) {} } else ruqAudio.pause();
+      ruqPaint();
+    }
+    function ruqToggleRepeat() {
+      const on = !ruqRepeatOn();
+      try { localStorage.setItem(RUQ_LOOP_KEY, on ? "1" : "0"); } catch (_) {}
+      if (ruqAudio) ruqAudio.loop = on;
+      ruqPaint();
+    }
+    async function ruqDelete() {
+      if (!confirm("حذف الرقية المحفوظة من جهازك؟ هتحتاج تحمّلها تاني.")) return;
+      if (ruqAudio) { try { ruqAudio.pause(); } catch (_) {} ruqAudio = null; }
+      if (ruqBlobUrl) { URL.revokeObjectURL(ruqBlobUrl); ruqBlobUrl = null; }
+      try { await caches.delete(RUQ_CACHE); await caches.delete(RUQ_PARTS); } catch (_) {}
+      showToast("تم الحذف من الجهاز"); ruqPaint();
+    }
+    function renderRuqyah() {
       $("count").textContent = "الرقية الشرعية";
       $("search").placeholder = "";
       $("ruqyahSection").innerHTML = `
-        <div class="quran-banner"><div class="quran-banner-info"><h3>🛡️ الرقية الشرعية</h3><p>آيات الرقية بصوت الشيخ مشاري العفاسي — احفظها مرة واحدة واسمعها في أي وقت بدون إنترنت</p></div></div>
+        <div class="quran-banner"><div class="quran-banner-info"><h3>🛡️ الرقية الشرعية</h3><p>بصوت الشيخ مشاري العفاسي — اضغط مرة واحدة تتحمّل على جهازك وتسمعها بعدها في أي وقت بدون إنترنت</p></div></div>
         <div class="surah-header-box">
-          <button type="button" class="reader-btn" id="ruqPlayAll" style="width:100%;font-size:17px;padding:14px">▶️ تشغيل الرقية كاملة</button>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-            <button type="button" class="reader-btn" id="ruqStopBtn" style="flex:1">⏹️ إيقاف</button>
-            <label class="reader-btn" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><input type="checkbox" id="ruqLoop" ${ruqLoop ? "checked" : ""}> 🔁 تكرار</label>
+          <div style="display:flex;gap:8px;align-items:stretch">
+            <button type="button" class="reader-btn" id="ruqMain" style="flex:3;font-size:17px;padding:16px 8px;font-weight:800">⬇️ تحميل واستماع بدون إنترنت</button>
+            <button type="button" class="reader-btn" id="ruqRepeat" style="flex:1.2;font-weight:700">🔁 تكرار</button>
           </div>
-          <button type="button" class="reader-btn download-mp3-btn" id="ruqSaveBtn" style="width:100%;margin-top:8px">💾 حفظ الرقية كاملة للاستماع بدون إنترنت</button>
-          <p id="ruqStatus" style="text-align:center;opacity:.85;min-height:22px;margin:10px 0 0"></p>
+          <p id="ruqStatus" style="text-align:center;opacity:.85;min-height:22px;margin:12px 0 0"></p>
+          <p style="text-align:center;margin:6px 0 0"><a href="#" id="ruqDel" style="display:none;font-size:12.5px;opacity:.65">🗑️ حذف الرقية المحفوظة من الجهاز</a></p>
         </div>
-        <div class="radio-list">
-          ${RUQ_SECTIONS.map((x, i) => `<button type="button" class="reader-btn radio-item" data-ruq="${i}" style="display:block;width:100%;margin:8px 0;text-align:right">▶️ ${x.t}  —  ${x.ref}</button>`).join("")}
-        </div>
-        <p style="text-align:center;opacity:.75;font-size:13px;line-height:1.8;margin-top:14px">الرقية الشرعية تلاوة قرآن ودعاء مع اليقين أن الشفاء بيد الله. ولا تغني عن مراجعة الطبيب عند المرض.</p>`;
-      $("ruqPlayAll").addEventListener("click", () => ruqToggle(-1));
-      $("ruqStopBtn").addEventListener("click", () => ruqStop());
-      $("ruqLoop").addEventListener("change", (e) => { ruqLoop = e.target.checked; });
-      $("ruqSaveBtn").addEventListener("click", ruqSaveAll);
-      document.querySelectorAll("[data-ruq]").forEach((b) => b.addEventListener("click", () => ruqToggle(parseInt(b.dataset.ruq, 10))));
-      ruqUpdateButtons();
-      const n = await ruqCountSaved(), total = RUQ_ALL_URLS().length, btn = $("ruqSaveBtn");
-      if (btn && n === total) { btn.dataset.saved = "1"; btn.textContent = "✅ محفوظة — تعمل بدون إنترنت (اضغط للحذف)"; }
-      else if (btn && n > 0) btn.textContent = `💾 أكمل الحفظ (تم ${n} من ${total})`;
+        <p style="text-align:center;opacity:.75;font-size:13px;line-height:1.9;margin-top:14px">تشمل: الفاتحة، أول البقرة، آية الكرسي، خواتيم البقرة، آيات السحر، الصافات، الحشر، الكافرون، والمعوذات.<br>الرقية الشرعية تلاوة قرآن ودعاء مع اليقين أن الشفاء بيد الله، ولا تغني عن مراجعة الطبيب عند المرض.</p>`;
+      $("ruqMain").addEventListener("click", ruqMainClick);
+      $("ruqRepeat").addEventListener("click", ruqToggleRepeat);
+      $("ruqDel").addEventListener("click", (e) => { e.preventDefault(); ruqDelete(); });
+      ruqPaint();
     }
 
     /* ===== تبويبات الأقسام المدمجة ===== */
@@ -6138,7 +6156,6 @@
       $("radioSection").classList.remove("active");
       $("remindSection").classList.remove("active");
       $("ruqyahSection").classList.remove("active");
-      if (!(activeCategory === "القسم الإسلامي" && activeView === "الرقية الشرعية") && ruqAudio) ruqStop();
       $("tasbihSection").classList.remove("active");
       renderSuperTabs();
 
