@@ -1187,6 +1187,24 @@
     .mf-frame { border: 2px solid #0f5a43; outline: 2px solid #c9a227; outline-offset: -7px; border-radius: 10px; background: #fdf8e8; box-shadow: none; padding: 7px 8px; }
     html.dark .mf-frame, body.dark .mf-frame { border-color: #2f7a62; outline-color: #6b5a2a; background: #14110c; box-shadow: none; }
     .mf-surah-name { display: inline-block; background: linear-gradient(#0f5a43, #0b4533); color: #f6e7a8; border: 1.5px solid #c9a227; border-radius: 8px; padding: 2px 16px; font-weight: 700; }
+
+    /* ===== تصميم المصحف الجديد: صفحة كريمية بسطور ممتلئة وخط غليظ ===== */
+    .quran-section .mf-frame { border: 0; outline: 0; border-radius: 0; background: #fdf4e3; color: #111; box-shadow: none; padding: 4px 6px 2px; }
+    html.dark .quran-section .mf-frame, body.dark .quran-section .mf-frame { background: #14110c; color: #f1ead6; }
+    .quran-section .mf-frame-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 4px; padding: 0 6px; direction: rtl; }
+    .quran-section .mf-surah-name { display: inline; background: none; border: 0; padding: 0; border-radius: 0; color: #2a7a2a; font-weight: 700; font-size: 16px; font-family: 'Cairo', sans-serif; }
+    .mf-juz { color: #2a7a2a; font-weight: 700; font-size: 16px; font-family: 'Cairo', sans-serif; }
+    html.dark .mf-juz, html.dark .quran-section .mf-surah-name, body.dark .mf-juz, body.dark .quran-section .mf-surah-name { color: #7fcf7f; }
+    .mf-pnum { text-align: left; padding: 4px 10px 2px; color: #2a7a2a; font-weight: 700; font-size: 16px; font-family: 'Cairo', sans-serif; }
+    .quran-section.mf-full .mf-pnum { display: none; }
+    .mpage.mf-text .mrun { display: block; }
+    .mpage.mf-text .ln { display: block; white-space: nowrap; text-align: right; overflow: visible; }
+    .mpage.mf-text .lni { display: inline-block; white-space: nowrap; }
+    .mpage.mp-bold { -webkit-text-stroke: .5px currentColor; font-weight: 700; }
+    .mpage.mf-text .ayah-end { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; padding: 0 .32em; box-sizing: border-box; border-radius: 999px; background: #d5ecc9; border: 1.5px solid #4f9a47; color: #1d5a1d; font: 700 .5em/1 'Cairo', sans-serif; -webkit-text-stroke: 0; vertical-align: middle; margin: 0 .2em; }
+    html.dark .mpage.mf-text .ayah-end, body.dark .mpage.mf-text .ayah-end { background: #1f3a1f; border-color: #3f7f3f; color: #a6e3a6; }
+    .mpage.mf-text .ln { text-align: right; }
+    .mpage.mf-text { padding: 2px 4px; }
     .surah-header-box {
       text-align: center;
       background: var(--accent-soft);
@@ -5373,17 +5391,99 @@
       setupOfflineSurah(url, sn);
     }
     function quranBold() { return true; }
+    const MF_JUZ = [1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+    let mfRaw = "";
+    /* ===== تنسيق المصحف: 15 سطر في الصفحة، خط موحّد، وكل سطر ممتلئ بالكامل (زي مصحف المدينة) ===== */
+    let mfTop = 0;
+    function mfGreedyCuts(ws, sp, W) {
+      const cuts = []; let cur = 0, start = 0;
+      ws.forEach((w, i) => { if (i === start) { cur = w; } else if (cur + sp + w <= W) cur += sp + w; else { cuts.push(i); start = i; cur = w; } });
+      return { cuts, lastW: cur };
+    }
+    function mfBreak(ws, sp, W, k) {
+      const n = ws.length, pre = [0]; ws.forEach((w, i) => pre.push(pre[i] + w));
+      const wid = (a, b) => pre[b] - pre[a] + sp * (b - a - 1);
+      const g = mfGreedyCuts(ws, sp, W);
+      const lastFree = g.lastW / W < 0.72;
+      if (k <= 1 || n <= k) return { cuts: g.cuts, lastFree };
+      const INF = 1e18, dp = [], from = [];
+      for (let j = 0; j <= k; j++) { dp.push(new Array(n + 1).fill(INF)); from.push(new Array(n + 1).fill(-1)); }
+      dp[0][0] = 0;
+      for (let j = 1; j <= k; j++) {
+        for (let i = j; i <= n; i++) {
+          if (j === k && i !== n) continue;
+          for (let m = j - 1; m < i; m++) {
+            if (dp[j - 1][m] >= INF) continue;
+            const w = wid(m, i); if (w > W + 0.5) continue;
+            const cost = (j === k && lastFree) ? 0 : (W - w) * (W - w);
+            const v = dp[j - 1][m] + cost;
+            if (v < dp[j][i]) { dp[j][i] = v; from[j][i] = m; }
+          }
+        }
+      }
+      if (dp[k][n] >= INF) return { cuts: g.cuts, lastFree };
+      const cuts = []; let i = n;
+      for (let j = k; j > 1; j--) { i = from[j][i]; cuts.unshift(i); }
+      return { cuts, lastFree };
+    }
+    function mfLayout() {
+      const mp = $("mpage"); if (!mp || !mfRaw) return;
+      mp.innerHTML = mfRaw;
+      const cs = getComputedStyle(mp);
+      const W = mp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (W <= 0) return;
+      mp.style.fontSize = "100px";
+      const runs = [...mp.querySelectorAll(".mrun")];
+      const wordsOf = (run) => [...run.children].filter((e) => e.classList.contains("w"));
+      const RW = runs.map((r) => wordsOf(r).map((w) => w.getBoundingClientRect().width));
+      const probe = document.createElement("span"); probe.textContent = "\u00a0".repeat(10); mp.appendChild(probe);
+      const SP = probe.getBoundingClientRect().width / 10; probe.remove();
+      const hdr = mp.querySelectorAll(".surah-header-box, .bismillah").length;
+      const T = quranPage <= 2 ? 8 : 15;
+      let L = Math.max(6, Math.round(T * (quranFontSize / 24)));
+      const greedyK = (ws, s) => mfGreedyCuts(ws.map((w) => w * s / 100), SP * s / 100, W).cuts.length + 1;
+      const solve = (LL) => {
+        const budget = Math.max(runs.length, LL - hdr - mfTop);
+        let lo = 8, hi = 44;
+        for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; const tot = RW.reduce((a, ws) => a + greedyK(ws, mid), 0); if (tot <= budget) lo = mid; else hi = mid; }
+        return lo;
+      };
+      let s = solve(L);
+      const padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      const H = mp.clientHeight - padV;
+      if (quranFull) { while (L > 7 && H / L < s * 1.75) { L--; s = solve(L); } }
+      const lh = quranFull ? Math.min(s * 2.6, H / L) : s * 2.05;
+      mp.style.fontSize = s + "px";
+      mp.querySelectorAll(".bismillah").forEach((e) => { e.style.cssText += `;line-height:${lh}px;margin:0;font-size:1em;text-align:center`; });
+      mp.querySelectorAll(".surah-header-box").forEach((e) => { e.style.cssText += `;height:${lh * 0.9}px;margin:${lh * 0.05}px 0;padding:0;display:flex;align-items:center;justify-content:center`; });
+      runs.forEach((run, ri) => {
+        const els = wordsOf(run), ws = RW[ri].map((w) => w * s / 100), sp = SP * s / 100;
+        const k = greedyK(RW[ri], s);
+        const { cuts, lastFree } = mfBreak(ws, sp, W, k);
+        const bounds = [0, ...cuts, els.length];
+        run.innerHTML = "";
+        for (let li = 0; li < bounds.length - 1; li++) {
+          const part = els.slice(bounds[li], bounds[li + 1]);
+          const ln = document.createElement("div"); ln.className = "ln"; ln.style.lineHeight = lh + "px";
+          const inner = document.createElement("span"); inner.className = "lni";
+          part.forEach((w, i) => { inner.appendChild(w); if (i < part.length - 1) inner.appendChild(document.createTextNode(" ")); });
+          ln.appendChild(inner); run.appendChild(ln);
+          const isLast = li === bounds.length - 2;
+          if (isLast && lastFree) { ln.style.textAlign = "center"; continue; }
+          const w0 = inner.getBoundingClientRect().width || 1;
+          if (w0 > W) { inner.style.fontSize = (W / w0) + "em"; continue; }
+          if (part.length > 1) inner.style.wordSpacing = (W - w0) / (part.length - 1) + "px";
+        }
+      });
+      if (window.mpMarkPaint) window.mpMarkPaint();
+    }
     function fitMushaf() {
       const mp = $("mpage"); if (!mp) return;
-      const bold = quranBold();
-      mp.classList.toggle("mp-bold", bold);
-      let size = Math.round(quranFontSize * (bold ? 1.12 : 1));
-      if (quranFull) size = 46; /* ملء الشاشة: أكبر خط يملا الصفحة بالكامل */
-      mp.style.fontSize = size + "px";
-      if (!quranFull) return;
-      while (size > 13 && mp.scrollHeight > mp.clientHeight + 1) { size -= 1; mp.style.fontSize = size + "px"; }
+      mp.classList.add("mp-bold");
+      mfLayout();
     }
-    window.addEventListener("resize", () => { if (quranFull) fitMushaf(); });
+    let mfRz = null;
+    window.addEventListener("resize", () => { clearTimeout(mfRz); mfRz = setTimeout(() => { if ($("mpage") && mfRaw) fitMushaf(); }, 150); });
     function buildPagesShell(box) {
       box.innerHTML = `
         <div class="mf-wrap">
@@ -5402,9 +5502,10 @@
           <div id="mfSurahPop" class="mf-drawer" style="display:none">
             <div class="mf-surah-grid">${surahsMeta.map((m) => `<button type="button" class="reader-btn" data-sn="${m[0]}">${m[0]}. ${escapeHTML(m[1])}</button>`).join("")}</div>
           </div>
-          <div class="mf-frame-head"><span class="mf-orn" aria-hidden="true">❁</span><span id="mfSurahName" class="mf-surah-name"></span><span class="mf-orn" aria-hidden="true">❁</span></div>
+          <div class="mf-frame-head"><span id="mfJuz" class="mf-juz"></span><span id="mfSurahName" class="mf-surah-name"></span></div>
           <div class="mf-frame">
             <div id="mpage" class="ayahs-flow mpage mf-text"></div>
+            <div id="mfPnum" class="mf-pnum"></div>
           </div>
           <div class="mf-ver"><button type="button" id="mfVerBtn"></button></div>
           <div id="mfHint" class="reciter-prompt" style="text-align:center;color:var(--text-muted);font-weight:600;font-size:12.5px">👆 اضغط على الصفحة لتكبيرها • ↔ اسحب يميناً أو يساراً لتقليب الصفحات</div>
@@ -5491,20 +5592,36 @@
         let html = "";
         const surahsHere = [...new Set(ayahs.map((a) => a.s))];
         const nameOf = (sn) => { const m = surahsMeta.find((x) => x[0] === sn); return m ? m[1] : sn; };
-        $("mfSurahName").textContent = "سورة " + surahsHere.map(nameOf).join(" • ");
+        $("mfSurahName").textContent = surahsHere.map(nameOf).join(" • ");
+        let runOpen = false;
+        const openRun = () => { if (!runOpen) { html += `<div class="mrun">`; runOpen = true; } };
+        const closeRun = () => { if (runOpen) { html += `</div>`; runOpen = false; } };
         ayahs.forEach((a) => {
-          if (a.n === 1) {
+          if (a.n === 1) { closeRun();
             /* اسم السورة الأولى في الصفحة ظاهر أعلى المصحف؛ نكرر الترويسة فقط لسورة تبدأ في منتصف الصفحة */
             if (a.s !== surahsHere[0]) html += `<div class="surah-header-box mf-inline-head"><h3>سورة ${escapeHTML(nameOf(a.s))}</h3></div>`;
             if (a.s !== 1 && a.s !== 9) html += `<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
           }
           let text = a.t;
           if (a.n === 1 && a.s !== 1 && normalizeArabic(text).startsWith("بسم")) text = text.split(" ").slice(4).join(" ");
-          html += `<span>${escapeHTML(text)} <span class="ayah-end ayah-tap" role="button" tabindex="0" data-s="${a.s}" data-n="${a.n}" aria-label="حفظ علامة عند الآية ${a.n}">﴿${toArabicDigits(a.n)}﴾</span></span> `;
+          openRun();
+          const ws = text.split(/\s+/).filter(Boolean);
+          ws.forEach((w, i) => {
+            if (i < ws.length - 1) html += `<span class="w">${escapeHTML(w)}</span> `;
+            else html += `<span class="w">${escapeHTML(w)}\u00a0<span class="ayah-end ayah-tap" role="button" tabindex="0" data-s="${a.s}" data-n="${a.n}" aria-label="حفظ علامة عند الآية ${a.n}">${toArabicDigits(a.n)}</span></span> `;
+          });
         });
+        closeRun();
         currentPageSurahs = surahsHere;
+        mfTop = ayahs.length && ayahs[0].n === 1 ? 1 : 0;
+        mfRaw = html;
         mp.innerHTML = html;
         mp.style.opacity = "1";
+        const jz = MF_JUZ.findIndex((p) => p > n); const juzNo = jz === -1 ? 30 : jz;
+        const jEl = $("mfJuz"); if (jEl) jEl.textContent = "الجزء " + toArabicDigits(juzNo);
+        const pn = $("mfPnum"); if (pn) pn.textContent = toArabicDigits(n);
+        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+        if (my !== quranPageToken) return;
         fitMushaf();
         if (window.mpMarkPaint) window.mpMarkPaint();
         mp.classList.remove("mpage-anim-next", "mpage-anim-prev");
