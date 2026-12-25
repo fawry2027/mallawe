@@ -1120,8 +1120,8 @@
     html.dark .mpage, body.dark .mpage { background: #1c1a14; color: #f1ead6; box-shadow: inset 0 0 0 4px #1c1a14, inset 0 0 0 5px #6b5a2a; }
     .ayah-end { color: #b58100; font-size: .8em; white-space: nowrap; }
     /* ===== المصحف بملء الشاشة ===== */
-    .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-    .mf-wrap { overflow-x: hidden; display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
+    .quran-section.active.mf-full { position: fixed; inset: 0; z-index: 8000; margin: 0; padding: 0; background: var(--quran-paper); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .mf-wrap { overflow-x: clip; display: flex; flex-direction: column; flex: 1; min-height: 0; padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); gap: 8px; position: relative; }
     .mf-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .station-input-wrap { position: relative; }
     .station-dd { position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 30; max-height: 240px; overflow-y: auto; background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.2); }
@@ -1205,6 +1205,7 @@
     html.dark .mpage.mf-text .ayah-end, body.dark .mpage.mf-text .ayah-end { background: #1f3a1f; border-color: #3f7f3f; color: #a6e3a6; }
     .mpage.mf-text .ln { text-align: right; }
     .quran-section:not(.mf-full) .mf-top { flex-wrap: wrap !important; }
+    .quran-section.mf-full .mpage.mf-text { overflow: visible; }
     .mf-notehint { text-align: center; font-size: 12.5px; font-weight: 700; color: #2a7a2a; margin: 4px 0 2px; }
     html.dark .mf-notehint, body.dark .mf-notehint { color: #7fcf7f; }
     .quran-section.mf-full .mf-notehint { display: none !important; }
@@ -5620,7 +5621,7 @@
         if (sx === null) return;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         sx = null;
-        if (quranFull && dy > 90 && dy > Math.abs(dx) * 1.5) { toggleFull(); return; }
+        if (quranFull && box.scrollTop <= 0 && dy > 90 && dy > Math.abs(dx) * 1.5) { toggleFull(); return; }
         if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goQuranPage(dx > 0 ? quranPage + 1 : quranPage - 1, true);
       }, { passive: true });
     }
