@@ -1210,10 +1210,11 @@
     .quran-section.mf-full .mf-notehint { display: none !important; }
     .mf-low { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 7000; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #fffdf6; border-top: 2px solid #0f5a43; box-shadow: 0 -4px 14px rgba(0,0,0,.15); }
     html.dark .mf-low, body.dark .mf-low { background: #14110c; }
-    .quran-section.mf-lowmode .mf-wrap { padding-bottom: 150px; }
+    .quran-section.mf-lowmode .mf-wrap { padding-bottom: 230px; }
     .quran-section.mf-lowmode .mf-low { display: flex; flex-wrap: wrap; }
-    .mf-low button { flex: 1 1 40%; min-height: 56px; font-size: 19px; font-weight: 800; font-family: inherit; border-radius: 14px; border: 2px solid #0f5a43; background: #e6f4ea; color: #0f5a43; cursor: pointer; }
-    .mf-low #lowOff { flex: 1 1 100%; min-height: 44px; font-size: 15px; background: #fff; }
+    .mf-low button { flex: 1 1 40%; min-height: 50px; font-size: 18px; font-weight: 800; font-family: inherit; border-radius: 14px; border: 2px solid #0f5a43; background: #e6f4ea; color: #0f5a43; cursor: pointer; }
+    .mf-low #lowOff { flex: 1 1 100%; min-height: 38px; font-size: 14px; background: #fff; }
+    .mf-low .lowpg { background: #0f5a43; color: #fff; }
     html.dark .mf-low button, body.dark .mf-low button { background: #1c2a22; color: #bfe8cf; border-color: #3f7f62; }
     .quran-section.mf-lowmode .mf-fontbtn { display: none !important; }
     .quran-section.mf-lowmode .mf-juz, .quran-section.mf-lowmode .mf-surah-name, .quran-section.mf-lowmode .mf-pnum { font-size: 20px; }
@@ -5379,7 +5380,7 @@
         const el = $("mpage") || document.querySelector(".active-category-card");
         if (!el) return;
         const top = el.getBoundingClientRect().top;
-        if (force || top < 90) window.scrollTo({ top: Math.max(0, top + window.scrollY - 96) });
+        if (force || top < 90) window.scrollTo({ top: Math.max(0, top + window.scrollY - ((document.querySelector(".site-header") || {}).offsetHeight || 96) - 40) });
       }, 40);
     }
     function goQuranPage(n, force) {
@@ -5528,6 +5529,8 @@
           <div class="mf-low" id="mfLow">
             <button type="button" id="lowDec">تصغير الخط</button>
             <button type="button" id="lowInc">تكبير الخط</button>
+            <button type="button" id="lowNext" class="lowpg">▶ الصفحة التالية</button>
+            <button type="button" id="lowPrev" class="lowpg">الصفحة السابقة ◀</button>
             <button type="button" id="lowOff">رجوع للقراءة العادية</button>
           </div>
           <div class="mf-notehint">🔖 لحفظ العلامة اضغط على رقم الآية</div>
@@ -5560,8 +5563,15 @@
         toggleFull();
       });
       $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; $("mfSurahPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
-      $("lowInc").addEventListener("click", () => { quranLowZoom = Math.min(3, Math.round((quranLowZoom + 0.2) * 10) / 10); saveQuranLow(); fitMushaf(); });
-      $("lowDec").addEventListener("click", () => { quranLowZoom = Math.max(1, Math.round((quranLowZoom - 0.2) * 10) / 10); saveQuranLow(); fitMushaf(); });
+      const lowZoom = (d) => {
+        const mx = Math.max(1, document.documentElement.scrollHeight - innerHeight), r = scrollY / mx;
+        quranLowZoom = Math.max(1, Math.min(3, Math.round((quranLowZoom + d) * 10) / 10)); saveQuranLow(); fitMushaf();
+        window.scrollTo(0, r * Math.max(1, document.documentElement.scrollHeight - innerHeight));
+      };
+      $("lowInc").addEventListener("click", () => lowZoom(0.2));
+      $("lowDec").addEventListener("click", () => lowZoom(-0.2));
+      $("lowNext").addEventListener("click", () => goQuranPage(quranPage + 1, true));
+      $("lowPrev").addEventListener("click", () => goQuranPage(quranPage - 1, true));
       $("lowOff").addEventListener("click", () => { quranLow = false; saveQuranLow(); box.classList.remove("mf-lowmode"); fitMushaf(); });
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); fitMushaf(); });
       $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(16, quranFontSize - 2); fitMushaf(); });
