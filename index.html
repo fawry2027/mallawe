@@ -1201,9 +1201,21 @@
     .mpage.mf-text .ln { display: block; white-space: nowrap; text-align: right; overflow: visible; }
     .mpage.mf-text .lni { display: inline-block; white-space: nowrap; }
     .mpage.mp-bold { -webkit-text-stroke: .5px currentColor; font-weight: 700; }
-    .mpage.mf-text .ayah-end { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; padding: 0 .32em; box-sizing: border-box; border-radius: 999px; background: #d5ecc9; border: 1.5px solid #4f9a47; color: #1d5a1d; font: 700 .5em/1 'Cairo', sans-serif; -webkit-text-stroke: 0; vertical-align: middle; margin: 0 .2em; }
+    .mpage.mf-text .ayah-end { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5em; height: 1.5em; padding: 0 .32em; box-sizing: border-box; border-radius: 999px; background: #d5ecc9; border: 1.5px solid #4f9a47; color: #1d5a1d; font: 700 .5em/1 'Cairo', sans-serif; -webkit-text-stroke: 0; vertical-align: middle; margin: 0 .3em; }
     html.dark .mpage.mf-text .ayah-end, body.dark .mpage.mf-text .ayah-end { background: #1f3a1f; border-color: #3f7f3f; color: #a6e3a6; }
     .mpage.mf-text .ln { text-align: right; }
+    .mf-notehint { text-align: center; font-size: 12.5px; font-weight: 700; color: #2a7a2a; margin: 4px 0 2px; }
+    html.dark .mf-notehint, body.dark .mf-notehint { color: #7fcf7f; }
+    .quran-section.mf-full .mf-notehint { display: none !important; }
+    .mf-low { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 7000; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #fffdf6; border-top: 2px solid #0f5a43; box-shadow: 0 -4px 14px rgba(0,0,0,.15); }
+    html.dark .mf-low, body.dark .mf-low { background: #14110c; }
+    .quran-section.mf-lowmode .mf-wrap { padding-bottom: 150px; }
+    .quran-section.mf-lowmode .mf-low { display: flex; flex-wrap: wrap; }
+    .mf-low button { flex: 1 1 40%; min-height: 56px; font-size: 19px; font-weight: 800; font-family: inherit; border-radius: 14px; border: 2px solid #0f5a43; background: #e6f4ea; color: #0f5a43; cursor: pointer; }
+    .mf-low #lowOff { flex: 1 1 100%; min-height: 44px; font-size: 15px; background: #fff; }
+    html.dark .mf-low button, body.dark .mf-low button { background: #1c2a22; color: #bfe8cf; border-color: #3f7f62; }
+    .quran-section.mf-lowmode .mf-fontbtn { display: none !important; }
+    .quran-section.mf-lowmode .mf-juz, .quran-section.mf-lowmode .mf-surah-name, .quran-section.mf-lowmode .mf-pnum { font-size: 20px; }
     .mpage.mf-text { padding: 2px 4px; }
     .surah-header-box {
       text-align: center;
@@ -3505,6 +3517,9 @@
     let activeView = null;
     let quranMode = "pages";
     let quranOpen = true;    /* وضع القراءة */
+    let quranLow = false, quranLowZoom = 1.8;
+    try { quranLow = localStorage.getItem("mallawi_quran_low") === "1"; const z = parseFloat(localStorage.getItem("mallawi_quran_lowz")); if (z >= 1 && z <= 3) quranLowZoom = z; } catch (_) {}
+    function saveQuranLow() { try { localStorage.setItem("mallawi_quran_low", quranLow ? "1" : "0"); localStorage.setItem("mallawi_quran_lowz", String(quranLowZoom)); } catch (_) {} }
     let quranFull = false;   /* ملء الشاشة: بزرار أعلى القراءة فقط */
     let quranPage = 1;
     let quranPageToken = 0;
@@ -4214,7 +4229,8 @@
             }</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;width:100%">
-            <button type="button" id="openPagesBtn" class="bookmark-resume-btn">📄 قراءة بالصفحات${getLastQuranPage() ? ` (تابع صفحة ${getLastQuranPage()})` : ""}</button>
+            <button type="button" id="openPagesBtn" class="bookmark-resume-btn">📖 ابدأ قراءة عادية${getLastQuranPage() ? ` (تابع صفحة ${getLastQuranPage()})` : ""}</button>
+            <button type="button" id="openLowBtn" class="bookmark-resume-btn">👁️ قراءة للنظر الضعيف (خط كبير)</button>
             <button type="button" id="saveAllPagesBtn" class="bookmark-resume-btn">💾 حفظ المصحف كامل بدون إنترنت</button>
           </div>
           ${
@@ -4254,6 +4270,12 @@
 
       $("openPagesBtn").addEventListener("click", () => {
         quranPage = getLastQuranPage() || 1; quranMode = "pages";
+        quranLow = false; saveQuranLow(); quranFull = true; document.body.style.overflow = "hidden";
+        render(); window.scrollTo(0, 0);
+      });
+      $("openLowBtn").addEventListener("click", () => {
+        quranPage = getLastQuranPage() || 1; quranMode = "pages";
+        quranLow = true; saveQuranLow(); quranFull = false; document.body.style.overflow = "";
         render(); scrollToReader(true);
       });
       $("saveAllPagesBtn").addEventListener("click", downloadAllQuranPages);
@@ -5440,19 +5462,19 @@
       const SP = probe.getBoundingClientRect().width / 10; probe.remove();
       const hdr = mp.querySelectorAll(".surah-header-box, .bismillah").length;
       const T = quranPage <= 2 ? 8 : 15;
-      let L = Math.max(6, Math.round(T * (quranFontSize / 24)));
+      let L = Math.max(6, Math.round(T * (quranLow ? quranLowZoom : quranFontSize / 24)));
       const greedyK = (ws, s) => mfGreedyCuts(ws.map((w) => w * s / 100), SP * s / 100, W).cuts.length + 1;
       const solve = (LL) => {
         const budget = Math.max(runs.length, LL - hdr - mfTop);
-        let lo = 8, hi = 44;
+        let lo = 8, hi = quranLow ? 80 : 44;
         for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; const tot = RW.reduce((a, ws) => a + greedyK(ws, mid), 0); if (tot <= budget) lo = mid; else hi = mid; }
         return lo;
       };
       let s = solve(L);
       const padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
       const H = mp.clientHeight - padV;
-      if (quranFull) { while (L > 7 && H / L < s * 1.75) { L--; s = solve(L); } }
-      const lh = quranFull ? Math.min(s * 2.6, H / L) : s * 2.05;
+      if (quranFull && !quranLow) { while (L > 7 && H / L < s * 1.75) { L--; s = solve(L); } }
+      const lh = quranFull && !quranLow ? Math.min(s * 2.6, H / L) : s * 2.05;
       mp.style.fontSize = s + "px";
       mp.querySelectorAll(".bismillah").forEach((e) => { e.style.cssText += `;line-height:${lh}px;margin:0;font-size:1em;text-align:center`; });
       mp.querySelectorAll(".surah-header-box").forEach((e) => { e.style.cssText += `;height:${lh * 0.9}px;margin:${lh * 0.05}px 0;padding:0;display:flex;align-items:center;justify-content:center`; });
@@ -5472,7 +5494,11 @@
           if (isLast && lastFree) { ln.style.textAlign = "center"; continue; }
           const w0 = inner.getBoundingClientRect().width || 1;
           if (w0 > W) { inner.style.fontSize = (W / w0) + "em"; continue; }
-          if (part.length > 1) inner.style.wordSpacing = (W - w0) / (part.length - 1) + "px";
+          if (part.length > 1) {
+            inner.style.wordSpacing = (W - w0) / (part.length - 1) + "px";
+            const w1 = inner.getBoundingClientRect().width;
+            if (w1 > W + 0.5) inner.style.wordSpacing = ((W - w0) / (part.length - 1) - (w1 - W) / (part.length - 1)) + "px";
+          }
         }
       });
       if (window.mpMarkPaint) window.mpMarkPaint();
@@ -5495,6 +5521,12 @@
             <button type="button" class="mf-ibtn mf-fontbtn" id="pgFontDec" aria-label="تصغير الخط">أ−</button>
             <button type="button" class="mf-ibtn mf-fontbtn" id="pgFontInc" aria-label="تكبير الخط">أ+</button>
           </div>
+          <div class="mf-low" id="mfLow">
+            <button type="button" id="lowDec">➖ تصغير الخط</button>
+            <button type="button" id="lowInc">➕ تكبير الخط</button>
+            <button type="button" id="lowOff">رجوع للقراءة العادية</button>
+          </div>
+          <div class="mf-notehint">🔖 لحفظ العلامة اضغط على رقم الآية</div>
           <div id="mfMarkPop" class="mf-markpop" style="display:none"></div>
           <div id="mfDrawer" class="mf-drawer" style="display:none">
             <div id="pgAudioPanel"></div>
@@ -5509,7 +5541,6 @@
           </div>
           <div class="mf-ver"><button type="button" id="mfVerBtn"></button></div>
           <div id="mfHint" class="reciter-prompt" style="text-align:center;color:var(--text-muted);font-weight:600;font-size:12.5px">👆 اضغط على الصفحة لتكبيرها • ↔ اسحب يميناً أو يساراً لتقليب الصفحات</div>
-          <div id="mfMarkHint" class="mf-markhint">🔖 لحفظ العلامة اضغط على رقم الآية ﴿١﴾</div>
         </div>`;
       const paintVer = () => { const v = $("mfVerBtn"); if (v) v.textContent = quranEdition() === "simple" ? "🔤 النص: إملائي مبسّط — اضغط للعثماني" : "📜 النص: عثماني (رسم المصحف) — اضغط للإملائي"; };
       paintVer();
@@ -5525,6 +5556,9 @@
         toggleFull();
       });
       $("mfTools").addEventListener("click", () => { $("mfMarkPop").style.display = "none"; $("mfSurahPop").style.display = "none"; const d = $("mfDrawer"); const open = d.style.display === "none"; d.style.display = open ? "" : "none"; if (open) refreshAudioPanel(true); setTimeout(fitMushaf, 30); });
+      $("lowInc").addEventListener("click", () => { quranLowZoom = Math.min(3, Math.round((quranLowZoom + 0.2) * 10) / 10); saveQuranLow(); fitMushaf(); });
+      $("lowDec").addEventListener("click", () => { quranLowZoom = Math.max(1, Math.round((quranLowZoom - 0.2) * 10) / 10); saveQuranLow(); fitMushaf(); });
+      $("lowOff").addEventListener("click", () => { quranLow = false; saveQuranLow(); box.classList.remove("mf-lowmode"); fitMushaf(); });
       $("pgFontInc").addEventListener("click", () => { quranFontSize = Math.min(40, quranFontSize + 2); fitMushaf(); });
       $("pgFontDec").addEventListener("click", () => { quranFontSize = Math.max(16, quranFontSize - 2); fitMushaf(); });
       $("mfIndexBtn").addEventListener("click", () => {
@@ -5579,6 +5613,7 @@
     async function renderQuranPages(forceScroll) {
       const box = $("quranSection");
       if (!box.querySelector("#mpage")) buildPagesShell(box);
+      box.classList.toggle("mf-lowmode", quranLow);
       const n = quranPage;
       const my = ++quranPageToken;
       setLastQuranPage(n);
@@ -5608,7 +5643,7 @@
           const ws = text.split(/\s+/).filter(Boolean);
           ws.forEach((w, i) => {
             if (i < ws.length - 1) html += `<span class="w">${escapeHTML(w)}</span> `;
-            else html += `<span class="w">${escapeHTML(w)}\u00a0<span class="ayah-end ayah-tap" role="button" tabindex="0" data-s="${a.s}" data-n="${a.n}" aria-label="حفظ علامة عند الآية ${a.n}">${toArabicDigits(a.n)}</span></span> `;
+            else html += `<span class="w">${escapeHTML(w)}<span class="ayah-end ayah-tap" role="button" tabindex="0" data-s="${a.s}" data-n="${a.n}" aria-label="حفظ علامة عند الآية ${a.n}">${toArabicDigits(a.n)}</span></span> `;
           });
         });
         closeRun();
